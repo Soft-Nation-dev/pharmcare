@@ -102,9 +102,8 @@ function HomePage() {
           <h1>Your local pharmacy,<br /><em>beautifully connected.</em></h1>
           <div className="hero-search-stage" onFocus={() => setSearchOpen(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}>
             <form className={`hero-search ${searching ? 'is-searching' : ''}`} onSubmit={search} role="search">
-              <span className="search-icon-wrap">{searching ? <LoaderCircle className="search-spinner" size={22} /> : <Search size={22} />}</span>
               <input value={query} onChange={(event) => { setQuery(event.target.value); setSearchOpen(true) }} minLength={2} placeholder="Try “Paracetamol 500mg”" aria-label="Search medicines" autoComplete="off" />
-              <button type="submit">Search <ArrowRight size={17} /></button>
+              <button type="submit" aria-label="Search medicines">{searching ? <LoaderCircle className="search-spinner" size={22} /> : <Search size={22} />}</button>
               <span className="search-progress" aria-hidden="true" />
             </form>
             {searchOpen && query.trim().length >= 2 && <div className="search-suggestions" role="listbox">
@@ -185,9 +184,8 @@ function MedicineList({ page }) {
         <div className="directory-hero-copy">
           <h1>{page === 'results' ? 'Search medicines.' : 'Find a medicine.'}</h1>
           <form className="directory-search directory-search-refined" onSubmit={submit} role="search">
-            <Search size={21} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Medicine, brand or strength" aria-label="Search medicines" autoComplete="off" />
-            <button className="button primary" type="submit">Search <ArrowRight size={16} /></button>
+            <button className="button primary" type="submit" aria-label="Search medicines"><Search size={25} /></button>
           </form>
           <div className="directory-quick-searches">{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} type="button" onClick={() => { setQuery(term); updateSearch(term) }}>{term}</button>)}</div>
         </div>

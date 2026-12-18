@@ -1233,3 +1233,86 @@ body {
   .public-search-shell .directory-hero-art { min-height: 335px; }
   .public-search-shell .directory-hero-art img { width: 116%; }
 }
+
+/* Silver-sage pill search controls */
+.public-home-shell .hero-search,
+.public-search-shell .directory-search.directory-search-refined {
+  overflow: hidden;
+  border: 1px solid #9eaba4;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.34) 0 58%, rgba(194, 218, 200, .3) 100%),
+    linear-gradient(180deg, #f4f5f2 0%, #d9ddda 42%, #bfc6c2 78%, #d8ddda 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -2px 0 rgba(89, 182, 105, .7),
+    0 2px 4px rgba(23, 58, 44, .14),
+    0 16px 34px rgba(22, 77, 53, .1);
+}
+.public-home-shell .hero-search:focus-within,
+.public-search-shell .directory-search.directory-search-refined:focus-within {
+  border-color: #7b9f8b;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -3px 0 rgba(65, 180, 88, .82),
+    0 0 0 4px rgba(76, 154, 105, .1),
+    0 20px 42px rgba(22, 77, 53, .14);
+}
+.public-home-shell .hero-search input,
+.public-search-shell .directory-search-refined input {
+  color: #263b33;
+  font-weight: 500;
+}
+.public-home-shell .hero-search input::placeholder,
+.public-search-shell .directory-search-refined input::placeholder { color: #65736c; }
+.public-home-shell .hero-search {
+  height: 68px;
+  padding: 7px 8px 7px 24px;
+}
+.public-home-shell .hero-search button,
+.public-search-shell .directory-search-refined .button {
+  flex: 0 0 auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255,255,255,.82);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #34423c, #17211d);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.18),
+    0 3px 8px rgba(11, 35, 26, .25);
+}
+.public-home-shell .hero-search button { width: 52px; height: 52px; }
+.public-home-shell .hero-search button:hover,
+.public-search-shell .directory-search-refined .button:hover {
+  background: linear-gradient(145deg, #1f5d47, #0a382a);
+  transform: scale(1.03);
+}
+.public-search-shell .directory-search.directory-search-refined {
+  height: 92px;
+  padding: 9px 11px 9px 30px;
+}
+.public-search-shell .directory-search-refined input { font-size: 18px; }
+.public-search-shell .directory-search-refined .button {
+  width: 70px;
+  min-width: 70px;
+  height: 70px;
+  min-height: 70px;
+}
+
+@media (max-width: 700px) {
+  .public-home-shell .hero-search { height: 62px; padding-left: 18px; }
+  .public-home-shell .hero-search button { width: 46px; height: 46px; }
+  .public-search-shell .directory-search.directory-search-refined {
+    height: 68px;
+    padding: 7px 8px 7px 18px;
+  }
+  .public-search-shell .directory-search-refined input { font-size: 14px; }
+  .public-search-shell .directory-search-refined .button {
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    min-height: 52px;
+  }
+}
