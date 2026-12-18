@@ -36,6 +36,7 @@ export default function PortalLayout() {
   const { user, logout: clearSession } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const role = pathname.startsWith('/admin') ? 'admin' : pathname.startsWith('/pharmacy') ? 'pharmacy' : 'customer'
+  const isPublicHome = role === 'customer' && pathname === '/'
   const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest visitor'
   const initials = initialsFor(displayName)
 
@@ -45,7 +46,7 @@ export default function PortalLayout() {
   }
 
   return (
-    <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''}`}>
+    <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''} ${isPublicHome ? 'public-home-shell' : ''}`}>
       {role !== 'customer' && <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
           <span className="brand-symbol"><Pill size={19} strokeWidth={2.2} /></span>
@@ -68,11 +69,13 @@ export default function PortalLayout() {
           <div className="sidebar-user"><span className="avatar">{initials}</span><span><strong>{displayName}</strong><small>{user ? (role === 'admin' ? 'Administrator' : role === 'pharmacy' ? 'Pharmacy partner' : 'Personal account') : 'Browse without an account'}</small></span>{user ? <><button aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}><Settings size={16} /></button><button aria-label="Log out" onClick={logout}><LogOut size={16} /></button></> : <button aria-label="Sign in" onClick={() => navigate('/login')}><LogOut size={16} /></button>}</div>
         </div>
       </aside>}
-      {role === 'customer' && <header className="public-header">
-        <Link className="brand-lockup public-brand" to="/" onClick={() => setMenuOpen(false)}>
-          <span className="public-brand-mark"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
-          <span>pharm<span>care</span><small>THE LOCAL APOTHECARY</small></span>
-        </Link>
+      {role === 'customer' && <header className={`public-header ${isPublicHome ? 'hero-integrated-header' : ''}`}>
+        {isPublicHome
+          ? <span className="public-header-spacer" aria-hidden="true" />
+          : <Link className="brand-lockup public-brand" to="/" onClick={() => setMenuOpen(false)}>
+              <span className="public-brand-mark"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
+              <span>pharm<span>care</span><small>THE LOCAL APOTHECARY</small></span>
+            </Link>}
         <nav className={`public-nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
           {publicNavigation.map(({ label, path }) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>{label}</NavLink>)}
         </nav>

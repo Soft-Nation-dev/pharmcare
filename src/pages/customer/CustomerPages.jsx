@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, MapPin, Navigation, PackageCheck, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Sparkles, TrendingDown, WifiOff } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, MapPin, Navigation, PackageCheck, RefreshCw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
 import { discoveryApi, intelligenceApi, productApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -95,7 +95,10 @@ function HomePage() {
     <>
       <section className="customer-hero">
         <div className="hero-copy">
-          <span className="vintage-kicker"><Sparkles size={15} /> PHARMCARE · EST. IN NIGERIA</span>
+          <Link className="hero-brand-lockup" to="/" aria-label="PharmCare home">
+            <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
+            <span><strong>pharm<span>care</span></strong><small>THE LOCAL APOTHECARY</small></span>
+          </Link>
           <h1>Your local pharmacy,<br /><em>beautifully connected.</em></h1>
           <p className="hero-lede">Find medicine, compare real prices and locate verified pharmacies near you.</p>
           <div className="hero-search-stage" onFocus={() => setSearchOpen(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}>
