@@ -183,21 +183,26 @@ function MedicineList({ page }) {
     <div className="medicine-directory-page">
       <section className="directory-hero-panel">
         <div className="directory-hero-copy">
-          <span>MEDICINE DIRECTORY · NIGERIA</span>
-          <h1>{page === 'results' ? 'Search, without the runaround.' : 'Find the right medicine.'}</h1>
-          <p>Search products, compare available strengths and continue to participating pharmacies.</p>
+          <Link className="hero-brand-lockup" to="/" aria-label="PharmCare home">
+            <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
+            <span><strong>pharm<span>care</span></strong></span>
+          </Link>
+          <h1>{page === 'results' ? 'Search medicines.' : 'Find a medicine.'}</h1>
+          <form className="directory-search directory-search-refined" onSubmit={submit} role="search">
+            <Search size={21} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Medicine, brand or strength" aria-label="Search medicines" autoComplete="off" />
+            <button className="button primary" type="submit">Search <ArrowRight size={16} /></button>
+          </form>
+          <div className="directory-quick-searches">{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} type="button" onClick={() => { setQuery(term); updateSearch(term) }}>{term}</button>)}</div>
         </div>
-        <form className="directory-search directory-search-refined" onSubmit={submit} role="search">
-          <Search size={21} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Medicine, brand or strength" aria-label="Search medicines" autoComplete="off" />
-          <button className="button primary" type="submit">Search <ArrowRight size={16} /></button>
-        </form>
-        <div className="directory-quick-searches"><span>Popular searches</span>{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} type="button" onClick={() => { setQuery(term); updateSearch(term) }}>{term}</button>)}</div>
+        <div className="directory-hero-art" aria-hidden="true">
+          <img src={`${import.meta.env.BASE_URL}pharmcare-hero-green.png`} alt="" />
+        </div>
       </section>
 
       <section className="directory-results-panel">
         <div className="directory-results-head">
-          <div><span>CATALOGUE RESULTS</span><h2>{resultHeading}</h2><p>{submittedQuery ? 'Showing the closest catalogue matches across participating pharmacies.' : 'Explore available products or narrow the shelf by medicine class.'}</p></div>
+          <div><h2>{resultHeading}</h2></div>
           <span className="results-count"><SlidersHorizontal size={16} /> {resultSummary}</span>
         </div>
         <div className="directory-toolbar">
