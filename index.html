@@ -6,6 +6,18 @@
     <meta name="theme-color" content="#f8faf8" />
     <meta name="description" content="Find trusted neighborhood pharmacies, check medicine availability, and compare local prices with PharmCare." />
     <title>PharmCare | Local care, made easier</title>
+    <script>
+      (function restoreGitHubPagesRoute(location) {
+        if (location.search.startsWith('?/')) {
+          const route = location.search
+            .slice(2)
+            .split('&')
+            .map((part) => part.replace(/~and~/g, '&'))
+            .join('?');
+          window.history.replaceState(null, '', `${location.pathname}${route}${location.hash}`);
+        }
+      })(window.location);
+    </script>
   </head>
   <body>
     <div id="root"></div>

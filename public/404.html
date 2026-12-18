@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting to PharmCare</title>
+    <script>
+      const segmentsToKeep = 1;
+      const location = window.location;
+      const repositoryRoot = location.pathname
+        .split('/')
+        .slice(0, segmentsToKeep + 1)
+        .join('/');
+      const route = location.pathname
+        .split('/')
+        .slice(segmentsToKeep + 1)
+        .join('/')
+        .replace(/&/g, '~and~');
+      const query = location.search
+        ? `&${location.search.slice(1).replace(/&/g, '~and~')}`
+        : '';
+
+      location.replace(
+        `${location.protocol}//${location.host}${repositoryRoot}/?/${route}${query}${location.hash}`,
+      );
+    </script>
+  </head>
+  <body></body>
+</html>
