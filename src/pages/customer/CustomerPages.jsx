@@ -117,10 +117,7 @@ function HomePage() {
           <div className="quick-searches"><span>Popular</span>{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} onClick={() => { setQuery(term); setSearchOpen(true) }}>{term}</button>)}</div>
         </div>
         <div className="hero-showcase" role="img" aria-label="Pharmacy professionals and medicine counter illustration">
-          <span className="hero-art-ring ring-one" aria-hidden="true" />
-          <span className="hero-art-ring ring-two" aria-hidden="true" />
           <img className="hero-pharmacy-art" src={`${import.meta.env.BASE_URL}pharmcare-hero-green.png`} alt="Pharmacy professionals around a medicine counter" />
-          <div className="hero-art-badge"><ShieldCheck size={17} /><span><strong>Verified network</strong><small>Across Nigeria</small></span></div>
           <div className="hero-art-caption"><span>CARE, CLOSER</span><b>Find it. Compare it. Get there.</b></div>
         </div>
       </section>
