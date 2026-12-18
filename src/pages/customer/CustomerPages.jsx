@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, MapPin, Navigation, PackageCheck, RefreshCw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Navigation, PackageCheck, Phone, RefreshCw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
 import { discoveryApi, intelligenceApi, productApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -152,6 +152,10 @@ function MedicineList({ page }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [suggestions, setSuggestions] = useState([])
+  const [searching, setSearching] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const deferredQuery = useDeferredValue(query)
 
   useEffect(() => setQuery(submittedQuery), [submittedQuery])
 
@@ -166,13 +170,49 @@ function MedicineList({ page }) {
       .finally(() => setLoading(false))
   }, [submittedQuery, prescriptionClass, reloadKey])
 
+  useEffect(() => {
+    const term = deferredQuery.trim()
+    if (term.length < 2) {
+      setSuggestions([])
+      setSearching(false)
+      return undefined
+    }
+
+    let active = true
+    setSearching(true)
+    const timer = window.setTimeout(() => {
+      discoveryApi.medicines({ q: term, includeUnavailable: true, limit: 6 })
+        .then((result) => {
+          if (active) setSuggestions(result.items.map(toMedicine))
+        })
+        .catch(() => {
+          if (active) setSuggestions([])
+        })
+        .finally(() => {
+          if (active) setSearching(false)
+        })
+    }, 220)
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [deferredQuery])
+
   function updateSearch(nextQuery, nextClass = prescriptionClass) {
     setSearchParams({ ...(nextQuery ? { q: nextQuery } : {}), ...(nextClass ? { class: nextClass } : {}) })
   }
 
   function submit(event) {
     event.preventDefault()
+    setSearchOpen(false)
     updateSearch(query.trim())
+  }
+
+  function runSearch(term) {
+    setQuery(term)
+    setSearchOpen(false)
+    updateSearch(term.trim())
   }
 
   const resultHeading = submittedQuery ? `Matches for “${submittedQuery}”` : 'Browse the medicine shelf'
@@ -183,11 +223,19 @@ function MedicineList({ page }) {
       <section className="directory-hero-panel">
         <div className="directory-hero-copy">
           <h1>{page === 'results' ? 'Search medicines.' : 'Find a medicine.'}</h1>
-          <form className="directory-search directory-search-refined" onSubmit={submit} role="search">
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Medicine, brand or strength" aria-label="Search medicines" autoComplete="off" />
-            <button className="button primary" type="submit" aria-label="Search medicines"><Search size={25} /></button>
-          </form>
-          <div className="directory-quick-searches">{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} type="button" onClick={() => { setQuery(term); updateSearch(term) }}>{term}</button>)}</div>
+          <div className="directory-search-stage" onFocus={() => setSearchOpen(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}>
+            <form className={`directory-search directory-search-refined ${searching ? 'is-searching' : ''}`} onSubmit={submit} role="search">
+              <input value={query} onChange={(event) => { setQuery(event.target.value); setSearchOpen(true) }} placeholder="Medicine, brand or strength" aria-label="Search medicines" autoComplete="off" />
+              <button className="button primary" type="submit" aria-label="Search medicines">{searching ? <LoaderCircle className="spin" size={25} /> : <Search size={25} />}</button>
+            </form>
+            {searchOpen && query.trim().length >= 2 && <div className="search-suggestions directory-suggestions" role="listbox">
+              <div className="suggestion-head"><span>LIVE MATCHES</span>{searching && <LoaderCircle className="spin" size={15} />}</div>
+              {!searching && suggestions.map((medicine) => <button key={medicine.id} type="button" className="suggestion-row" onClick={() => navigate(`/medicines/${medicine.id}`)}><span className={`suggestion-monogram ${medicine.color}`}>{medicine.image}</span><span><strong>{medicine.name}</strong><small>{[medicine.brand, medicine.strength, medicine.form].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} /></button>)}
+              {!searching && !suggestions.length && <div className="suggestion-empty">No instant match. Search the full catalogue.</div>}
+              <button type="button" className="suggestion-all" onClick={() => runSearch(query)}>See all results for “{query.trim()}” <ArrowRight size={15} /></button>
+            </div>}
+          </div>
+          <div className="directory-quick-searches">{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} type="button" onClick={() => runSearch(term)}>{term}</button>)}</div>
         </div>
         <div className="directory-hero-art" aria-hidden="true">
           <img src={`${import.meta.env.BASE_URL}pharmcare-hero-green.png`} alt="" />
@@ -289,14 +337,93 @@ function PharmaciesPage() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [selectedId, setSelectedId] = useState('')
+  const [mapLocation, setMapLocation] = useState({ lat: 9.082, lng: 8.6753, label: 'Nigeria' })
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
+
   const load = (filters = {}) => {
     setLoading(true)
     setError('')
-    discoveryApi.pharmacies({ ...filters, limit: 50 }).then((result) => setItems(result.items.map(toPharmacy))).catch((requestError) => setError(requestError.message)).finally(() => setLoading(false))
+    return discoveryApi.pharmacies({ ...filters, limit: 50 })
+      .then((result) => {
+        const pharmacies = result.items.map(toPharmacy)
+        setItems(pharmacies)
+        setSelectedId((current) => pharmacies.some((item) => item.id === current) ? current : (pharmacies[0]?.id || ''))
+        return pharmacies
+      })
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false))
   }
   useEffect(() => { load() }, [])
-  function submit(event) { event.preventDefault(); load({ state, lga }) }
-  return <><PageHeading eyebrow="VERIFIED PHARMACY DIRECTORY" title="Find pharmacies" description="Search participating pharmacies by Nigerian State and LGA." /><form className="directory-search" onSubmit={submit}><MapPin size={18} /><input value={state} onChange={(event) => setState(event.target.value)} placeholder="State, e.g. Lagos" aria-label="State" /><input value={lga} onChange={(event) => setLga(event.target.value)} placeholder="LGA, e.g. Ikeja" aria-label="LGA" /><button className="button primary">Find pharmacies</button></form><RequestState loading={loading} error={error} empty={!items.length}><div className="pharmacy-list">{items.map((pharmacy) => <PharmacyCard key={pharmacy.id} pharmacy={pharmacy} />)}</div></RequestState></>
+
+  function submit(event) {
+    event.preventDefault()
+    load({ ...(state.trim() ? { state: state.trim() } : {}), ...(lga.trim() ? { lga: lga.trim() } : {}) })
+  }
+
+  function useMyLocation() {
+    setLocationError('')
+    if (!navigator.geolocation) {
+      setLocationError('Location is not supported by this browser.')
+      return
+    }
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      const nextLocation = { lat: coords.latitude, lng: coords.longitude, label: 'Your location' }
+      setMapLocation(nextLocation)
+      setState('')
+      setLga('')
+      load({ lat: nextLocation.lat, lng: nextLocation.lng, radiusKm: 25 }).finally(() => setLocating(false))
+    }, () => {
+      setLocationError('We could not access your location. Allow location access and try again.')
+      setLocating(false)
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 })
+  }
+
+  const selected = items.find((item) => item.id === selectedId) || items[0]
+  const mapLat = Number(selected?.latitude ?? mapLocation.lat)
+  const mapLng = Number(selected?.longitude ?? mapLocation.lng)
+  const mapDelta = selected?.latitude != null && selected?.longitude != null ? 0.055 : (mapLocation.label === 'Your location' ? 0.16 : 7)
+  const bbox = [mapLng - mapDelta, mapLat - mapDelta, mapLng + mapDelta, mapLat + mapDelta].map((value) => value.toFixed(6)).join('%2C')
+  const marker = selected?.latitude != null && selected?.longitude != null ? `&marker=${mapLat.toFixed(6)}%2C${mapLng.toFixed(6)}` : (mapLocation.label === 'Your location' ? `&marker=${mapLat.toFixed(6)}%2C${mapLng.toFixed(6)}` : '')
+  const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik${marker}`
+  const directionsUrl = selected
+    ? selected.latitude != null && selected.longitude != null
+      ? `https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selected.address}, ${selected.lga}, ${selected.state}, Nigeria`)}`
+    : '#'
+
+  return <section className="pharmacy-map-page">
+    <iframe className="pharmacy-map-canvas" title="Map of PharmCare pharmacies" src={mapUrl} loading="eager" />
+    <div className="pharmacy-map-tint" aria-hidden="true" />
+
+    <section className="map-search-panel" aria-label="Search pharmacies">
+      <span className="map-panel-eyebrow"><MapPin size={14} /> VERIFIED PHARMACIES</span>
+      <h1>Care, close by.</h1>
+      <form onSubmit={submit}>
+        <label><span>STATE</span><input value={state} onChange={(event) => setState(event.target.value)} placeholder="e.g. Lagos" /></label>
+        <label><span>LGA</span><input value={lga} onChange={(event) => setLga(event.target.value)} placeholder="e.g. Ikeja" /></label>
+        <button className="map-search-submit" type="submit" aria-label="Search pharmacies"><Search size={20} /></button>
+      </form>
+      <button className="location-button" type="button" onClick={useMyLocation} disabled={locating}>{locating ? <LoaderCircle className="spin" size={17} /> : <LocateFixed size={17} />} {locating ? 'Finding you…' : 'Use my location'}</button>
+      {locationError && <p className="map-location-error" role="alert">{locationError}</p>}
+    </section>
+
+    <aside className="map-results-panel" aria-label="Nearby pharmacy results">
+      <div className="map-results-heading"><div><span>{mapLocation.label}</span><strong>{loading ? 'Finding pharmacies…' : `${items.length} ${items.length === 1 ? 'pharmacy' : 'pharmacies'}`}</strong></div>{loading && <LoaderCircle className="spin" size={19} />}</div>
+      {error && <div className="map-message" role="alert"><WifiOff size={20} /><strong>Live results are unavailable.</strong><small>{error}</small><button type="button" onClick={() => load()}>Try again</button></div>}
+      {!loading && !error && !items.length && <div className="map-message"><MapPin size={20} /><strong>No pharmacy found here.</strong><small>Try another State or a wider nearby search.</small></div>}
+      {!!items.length && <div className="map-result-list">{items.map((pharmacy, index) => <button key={pharmacy.id} type="button" className={`map-result-card ${pharmacy.id === selected?.id ? 'selected' : ''}`} onClick={() => setSelectedId(pharmacy.id)}><span className={`map-result-number ${pharmacy.color}`}>{index + 1}</span><span><strong>{pharmacy.name}</strong><small>{[pharmacy.address, pharmacy.lga, pharmacy.state].filter(Boolean).join(', ')}</small><em>{pharmacy.distance !== 'Location unavailable' ? pharmacy.distance : 'Verified pharmacy'}</em></span><ChevronRight size={17} /></button>)}</div>}
+    </aside>
+
+    {selected && <article className="map-detail-card">
+      <div className="map-detail-top"><span className={`pharmacy-profile-mark ${selected.color}`}>{selected.initials}</span><div><span><CircleCheck size={14} /> VERIFIED</span><h2>{selected.name}</h2></div></div>
+      <p><MapPin size={16} /> {[selected.address, selected.lga, selected.state].filter(Boolean).join(', ')}</p>
+      {selected.phone && <a className="map-phone" href={`tel:${selected.phone}`}><Phone size={15} /> {selected.phone}</a>}
+      <div className="map-detail-actions"><a className="button primary" href={directionsUrl} target="_blank" rel="noreferrer">Directions <Navigation size={15} /></a><Link className="button secondary" to={`/pharmacies/${selected.id}`}>View profile <ArrowUpRight size={15} /></Link></div>
+    </article>}
+  </section>
 }
 
 function PharmacyDetail({ verification = false }) {

@@ -38,7 +38,9 @@ export default function PortalLayout() {
   const role = pathname.startsWith('/admin') ? 'admin' : pathname.startsWith('/pharmacy') ? 'pharmacy' : 'customer'
   const isPublicHome = role === 'customer' && pathname === '/'
   const isMedicineSearch = role === 'customer' && (pathname === '/medicines' || pathname === '/search-results')
+  const isPharmacyMap = role === 'customer' && pathname === '/pharmacies'
   const isPublicHeroPage = isPublicHome || isMedicineSearch
+  const isPublicImmersivePage = isPublicHeroPage || isPharmacyMap
   const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest visitor'
   const initials = initialsFor(displayName)
 
@@ -48,7 +50,7 @@ export default function PortalLayout() {
   }
 
   return (
-    <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''} ${isPublicHeroPage ? 'public-hero-shell' : ''} ${isPublicHome ? 'public-home-shell' : ''} ${isMedicineSearch ? 'public-search-shell' : ''}`}>
+    <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''} ${isPublicImmersivePage ? 'public-hero-shell' : ''} ${isPublicHome ? 'public-home-shell' : ''} ${isMedicineSearch ? 'public-search-shell' : ''} ${isPharmacyMap ? 'public-map-shell' : ''}`}>
       {role !== 'customer' && <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
           <span className="brand-symbol"><Pill size={19} strokeWidth={2.2} /></span>
@@ -71,7 +73,7 @@ export default function PortalLayout() {
           <div className="sidebar-user"><span className="avatar">{initials}</span><span><strong>{displayName}</strong><small>{user ? (role === 'admin' ? 'Administrator' : role === 'pharmacy' ? 'Pharmacy partner' : 'Personal account') : 'Browse without an account'}</small></span>{user ? <><button aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}><Settings size={16} /></button><button aria-label="Log out" onClick={logout}><LogOut size={16} /></button></> : <button aria-label="Sign in" onClick={() => navigate('/login')}><LogOut size={16} /></button>}</div>
         </div>
       </aside>}
-      {role === 'customer' && <header className={`public-header ${isPublicHeroPage ? 'hero-integrated-header' : ''}`}>
+      {role === 'customer' && <header className={`public-header ${isPublicImmersivePage ? 'hero-integrated-header' : ''}`}>
         {isPublicHome
           ? <span className="public-header-spacer" aria-hidden="true" />
           : <Link className="brand-lockup public-brand" to="/" onClick={() => setMenuOpen(false)}>
