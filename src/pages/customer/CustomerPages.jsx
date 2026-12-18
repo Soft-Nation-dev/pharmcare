@@ -183,10 +183,6 @@ function MedicineList({ page }) {
     <div className="medicine-directory-page">
       <section className="directory-hero-panel">
         <div className="directory-hero-copy">
-          <Link className="hero-brand-lockup" to="/" aria-label="PharmCare home">
-            <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
-            <span><strong>pharm<span>care</span></strong></span>
-          </Link>
           <h1>{page === 'results' ? 'Search medicines.' : 'Find a medicine.'}</h1>
           <form className="directory-search directory-search-refined" onSubmit={submit} role="search">
             <Search size={21} />

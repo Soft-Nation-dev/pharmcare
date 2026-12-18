@@ -72,7 +72,7 @@ export default function PortalLayout() {
         </div>
       </aside>}
       {role === 'customer' && <header className={`public-header ${isPublicHeroPage ? 'hero-integrated-header' : ''}`}>
-        {isPublicHeroPage
+        {isPublicHome
           ? <span className="public-header-spacer" aria-hidden="true" />
           : <Link className="brand-lockup public-brand" to="/" onClick={() => setMenuOpen(false)}>
               <span className="public-brand-mark"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
