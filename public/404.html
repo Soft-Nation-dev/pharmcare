@@ -6,22 +6,22 @@
     <title>Redirecting to PharmCare</title>
     <script>
       const segmentsToKeep = 1;
-      const location = window.location;
-      const repositoryRoot = location.pathname
+      const currentLocation = window.location;
+      const repositoryRoot = currentLocation.pathname
         .split('/')
         .slice(0, segmentsToKeep + 1)
         .join('/');
-      const route = location.pathname
+      const route = currentLocation.pathname
         .split('/')
         .slice(segmentsToKeep + 1)
         .join('/')
         .replace(/&/g, '~and~');
-      const query = location.search
-        ? `&${location.search.slice(1).replace(/&/g, '~and~')}`
+      const query = currentLocation.search
+        ? `&${currentLocation.search.slice(1).replace(/&/g, '~and~')}`
         : '';
 
-      location.replace(
-        `${location.protocol}//${location.host}${repositoryRoot}/?/${route}${query}${location.hash}`,
+      currentLocation.replace(
+        `${currentLocation.protocol}//${currentLocation.host}${repositoryRoot}/?/${route}${query}${currentLocation.hash}`,
       );
     </script>
   </head>

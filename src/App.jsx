@@ -6,6 +6,7 @@ import PharmacyPages from './pages/pharmacy/PharmacyPages.jsx'
 import PortalLayout from './layouts/PortalLayout.jsx'
 import { portalRoutes } from './routes/portalRoutes.js'
 import './styles/app.css'
+import './styles/revival.css'
 import { useAuth } from './context/AuthContext.jsx'
 
 const pages = { customer: CustomerPages, pharmacy: PharmacyPages, admin: AdminPages }

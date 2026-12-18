@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BadgeCheck, Heart, MapPin, Navigation, PackageCheck, Search, ShieldCheck, SlidersHorizontal, TrendingDown } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, MapPin, Navigation, PackageCheck, Search, ShieldCheck, SlidersHorizontal, Sparkles, TrendingDown } from 'lucide-react'
 import { discoveryApi, intelligenceApi, productApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -34,9 +34,13 @@ function HomePage() {
   const [medicines, setMedicines] = useState([])
   const [pharmacies, setPharmacies] = useState([])
   const [error, setError] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [searching, setSearching] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const deferredQuery = useDeferredValue(query)
 
   useEffect(() => {
-    Promise.all([productApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 2 })])
+    Promise.all([productApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 3 })])
       .then(([products, places]) => {
         setMedicines(products.items.map(toMedicine))
         setPharmacies(places.items.map(toPharmacy))
@@ -44,26 +48,95 @@ function HomePage() {
       .catch((requestError) => setError(requestError.message))
   }, [])
 
+  useEffect(() => {
+    const term = deferredQuery.trim()
+    if (term.length < 2) {
+      setSuggestions([])
+      setSearching(false)
+      return undefined
+    }
+
+    let active = true
+    setSearching(true)
+    const timer = window.setTimeout(() => {
+      discoveryApi.medicines({ q: term, includeUnavailable: true, limit: 5 })
+        .then((result) => {
+          if (active) setSuggestions(result.items.map(toMedicine))
+        })
+        .catch(() => {
+          if (active) setSuggestions([])
+        })
+        .finally(() => {
+          if (active) setSearching(false)
+        })
+    }, 220)
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [deferredQuery])
+
+  function goToSearch(value = query) {
+    const term = value.trim()
+    if (term.length < 2) return
+    setSearchOpen(false)
+    navigate(`/search-results?q=${encodeURIComponent(term)}`)
+  }
+
   function search(event) {
     event.preventDefault()
-    if (query.trim().length >= 2) navigate(`/search-results?q=${encodeURIComponent(query.trim())}`)
+    goToSearch()
   }
 
   return (
     <>
       <section className="customer-hero">
-        <div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot" /> VERIFIED CARE ACROSS NIGERIA</span><h1>Find your medicine.<br /><em>Feel more at ease.</em></h1><p>Search pharmacy-listed availability, compare prices in naira and find verified pharmacies.</p><form className="hero-search" onSubmit={search}><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} minLength={2} placeholder="Medicine name, brand or strength" aria-label="Search medicines" /><button type="submit">Find medicine <ArrowRight size={15} /></button></form><div className="hero-reassurance"><ShieldCheck size={15} /><span>Information from verified pharmacies</span><i /> Confirm before visiting</div></div>
-        <div className="hero-image" role="img" aria-label="Pharmacist helping a customer"><div className="hero-photo-caption"><span><span className="live-dot" /> PHARMCARE NIGERIA</span><strong>Good care, closer to you.</strong></div></div>
+        <div className="hero-copy">
+          <span className="vintage-kicker"><Sparkles size={15} /> PHARMCARE · EST. IN NIGERIA</span>
+          <h1>Your local pharmacy,<br /><em>beautifully connected.</em></h1>
+          <p className="hero-lede">Find medicine, compare real prices and locate verified pharmacies near you.</p>
+          <div className="hero-search-stage" onFocus={() => setSearchOpen(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}>
+            <form className={`hero-search ${searching ? 'is-searching' : ''}`} onSubmit={search} role="search">
+              <span className="search-icon-wrap">{searching ? <LoaderCircle className="search-spinner" size={22} /> : <Search size={22} />}</span>
+              <input value={query} onChange={(event) => { setQuery(event.target.value); setSearchOpen(true) }} minLength={2} placeholder="Try “Paracetamol 500mg”" aria-label="Search medicines" autoComplete="off" />
+              <button type="submit">Search <ArrowRight size={17} /></button>
+              <span className="search-progress" aria-hidden="true" />
+            </form>
+            {searchOpen && query.trim().length >= 2 && <div className="search-suggestions" role="listbox">
+              <div className="suggestion-head"><span>Live matches</span><small>{searching ? 'Searching…' : `${suggestions.length} found`}</small></div>
+              {!searching && suggestions.map((medicine) => <button key={medicine.id} type="button" className="suggestion-row" onClick={() => navigate(`/medicines/${medicine.id}`)} role="option">
+                <span className={`suggestion-monogram ${medicine.color}`}>{medicine.image}</span>
+                <span><strong>{medicine.name}</strong><small>{medicine.brand} · {medicine.strength} · {medicine.form}</small></span>
+                <ChevronRight size={18} />
+              </button>)}
+              {!searching && !suggestions.length && <button type="button" className="suggestion-empty" onClick={() => goToSearch()}>See all results for “{query.trim()}” <ArrowRight size={15} /></button>}
+              {!!suggestions.length && <button type="button" className="suggestion-all" onClick={() => goToSearch()}>View every match <ArrowRight size={15} /></button>}
+            </div>}
+          </div>
+          <div className="quick-searches"><span>Popular</span>{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} onClick={() => { setQuery(term); setSearchOpen(true) }}>{term}</button>)}</div>
+        </div>
+        <div className="hero-showcase">
+          <div className="hero-image" role="img" aria-label="Pharmacist serving a customer at a pharmacy" />
+          <div className="apothecary-stamp"><span>PC</span><small>VERIFIED<br />NETWORK</small></div>
+          <div className="hero-photo-caption"><span><span className="live-dot" /> OPEN DIRECTORY</span><strong>Care around the corner.</strong><small>Search across participating Nigerian pharmacies.</small></div>
+          <div className="hero-ornament" aria-hidden="true">✦</div>
+        </div>
+      </section>
+      <section className="trust-ribbon" aria-label="PharmCare benefits">
+        <div><CircleCheck size={20} /><span><strong>Verified pharmacies</strong><small>Reviewed partners</small></span></div>
+        <div><Search size={20} /><span><strong>Live availability</strong><small>Search before you travel</small></span></div>
+        <div><TrendingDown size={20} /><span><strong>Clear naira pricing</strong><small>Compare local listings</small></span></div>
       </section>
       {error && <div className="notice-bar" role="alert">{error}</div>}
-      <div className="home-content-grid">
-        <div>
-          <SectionHeading title="Medicine catalogue" action={<Link className="inline-link" to="/medicines">Browse medicines <ArrowRight size={15} /></Link>} />
-          <div className="medicine-grid compact">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>
-          <div className="dashboard-section nearby-section"><SectionHeading title="Verified pharmacies" action={<Link className="inline-link" to="/pharmacies">View all <ArrowRight size={15} /></Link>} />{pharmacies.map((pharmacy) => <PharmacyCard key={pharmacy.id} pharmacy={pharmacy} />)}</div>
-        </div>
-        <aside className="care-note"><span className="care-note-icon"><Heart size={18} /></span><span className="eyebrow">A SAFETY REMINDER</span><h3>Ask a pharmacist when unsure.</h3><p>PharmCare does not diagnose, prescribe or replace professional medical advice.</p><Link to="/pharmacies">Find a verified pharmacy <ArrowRight size={14} /></Link><div className="care-note-art">Rx</div></aside>
-      </div>
+      <section className="home-section medicine-edit">
+        <div className="home-section-heading"><div><span>THE MEDICINE SHELF</span><h2>Start with what you need.</h2></div><Link className="editorial-link" to="/medicines">Browse all medicines <ArrowUpRight size={17} /></Link></div>
+        <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>
+      </section>
+      <section className="home-pharmacy-section">
+        <div className="pharmacy-section-copy"><span>IN YOUR NEIGHBOURHOOD</span><h2>A trusted counter is closer than you think.</h2><p>Find participating pharmacies and check their current medicine listings.</p><Link className="button primary" to="/pharmacies">Explore the directory <ArrowRight size={17} /></Link></div>
+        <div className="pharmacy-card-stack">{pharmacies.map((pharmacy) => <PharmacyCard key={pharmacy.id} pharmacy={pharmacy} />)}</div>
+      </section>
     </>
   )
 }

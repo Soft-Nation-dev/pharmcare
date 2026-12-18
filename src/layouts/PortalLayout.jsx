@@ -28,6 +28,7 @@ const navigation = {
 }
 
 const roleTitles = { customer: 'Customer space', pharmacy: 'Pharmacy portal', admin: 'Admin console' }
+const publicNavigation = navigation.customer.filter(({ path }) => path !== '/profile')
 
 export default function PortalLayout() {
   const { pathname } = useLocation()
@@ -44,8 +45,8 @@ export default function PortalLayout() {
   }
 
   return (
-    <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+    <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''}`}>
+      {role !== 'customer' && <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
           <span className="brand-symbol"><Pill size={19} strokeWidth={2.2} /></span>
           <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
@@ -66,14 +67,28 @@ export default function PortalLayout() {
           <div className="support-note"><span className="support-orbit"><Activity size={17} /></span><strong>Here for your health</strong><p>Trusted local care, all in one place.</p><Link to="/pharmacies">Explore care <span>↗</span></Link></div>
           <div className="sidebar-user"><span className="avatar">{initials}</span><span><strong>{displayName}</strong><small>{user ? (role === 'admin' ? 'Administrator' : role === 'pharmacy' ? 'Pharmacy partner' : 'Personal account') : 'Browse without an account'}</small></span>{user ? <><button aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}><Settings size={16} /></button><button aria-label="Log out" onClick={logout}><LogOut size={16} /></button></> : <button aria-label="Sign in" onClick={() => navigate('/login')}><LogOut size={16} /></button>}</div>
         </div>
-      </aside>
+      </aside>}
+      {role === 'customer' && <header className="public-header">
+        <Link className="brand-lockup public-brand" to="/" onClick={() => setMenuOpen(false)}>
+          <span className="brand-symbol"><Pill size={21} strokeWidth={2.1} /></span>
+          <span>pharm<span>care</span><small>THE LOCAL APOTHECARY</small></span>
+        </Link>
+        <nav className={`public-nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
+          {publicNavigation.map(({ label, path }) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>{label}</NavLink>)}
+        </nav>
+        <div className="public-actions">
+          <span className="public-location"><MapPin size={15} /> Nigeria</span>
+          <Link className="button public-account" to={user ? '/profile' : '/login'}>{user ? displayName : 'Sign in'}</Link>
+          <button className="icon-button public-menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
+        </div>
+      </header>}
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="main-column">
-        <header className="topbar">
+        {role !== 'customer' && <header className="topbar">
           <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
           <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span>{user && <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /></button>}<span className="topbar-avatar">{initials}</span></div>
-        </header>
+        </header>}
         <main className="page-content"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
       </div>
