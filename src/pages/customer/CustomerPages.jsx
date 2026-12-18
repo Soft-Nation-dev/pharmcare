@@ -97,10 +97,9 @@ function HomePage() {
         <div className="hero-copy">
           <Link className="hero-brand-lockup" to="/" aria-label="PharmCare home">
             <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
-            <span><strong>pharm<span>care</span></strong><small>THE LOCAL APOTHECARY</small></span>
+            <span><strong>pharm<span>care</span></strong></span>
           </Link>
           <h1>Your local pharmacy,<br /><em>beautifully connected.</em></h1>
-          <p className="hero-lede">Find medicine, compare real prices and locate verified pharmacies near you.</p>
           <div className="hero-search-stage" onFocus={() => setSearchOpen(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}>
             <form className={`hero-search ${searching ? 'is-searching' : ''}`} onSubmit={search} role="search">
               <span className="search-icon-wrap">{searching ? <LoaderCircle className="search-spinner" size={22} /> : <Search size={22} />}</span>
@@ -119,11 +118,10 @@ function HomePage() {
               {!!suggestions.length && <button type="button" className="suggestion-all" onClick={() => goToSearch()}>View every match <ArrowRight size={15} /></button>}
             </div>}
           </div>
-          <div className="quick-searches"><span>Popular</span>{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} onClick={() => { setQuery(term); setSearchOpen(true) }}>{term}</button>)}</div>
+          <div className="quick-searches">{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} onClick={() => { setQuery(term); setSearchOpen(true) }}>{term}</button>)}</div>
         </div>
         <div className="hero-showcase" role="img" aria-label="Pharmacy professionals and medicine counter illustration">
           <img className="hero-pharmacy-art" src={`${import.meta.env.BASE_URL}pharmcare-hero-green.png`} alt="Pharmacy professionals around a medicine counter" />
-          <div className="hero-art-caption"><span>CARE, CLOSER</span><b>Find it. Compare it. Get there.</b></div>
         </div>
       </section>
       <section className="trust-ribbon" aria-label="PharmCare benefits">
