@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, MapPin, Navigation, PackageCheck, Search, ShieldCheck, SlidersHorizontal, Sparkles, TrendingDown } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, MapPin, Navigation, PackageCheck, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Sparkles, TrendingDown, WifiOff } from 'lucide-react'
 import { discoveryApi, intelligenceApi, productApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -37,16 +37,18 @@ function HomePage() {
   const [suggestions, setSuggestions] = useState([])
   const [searching, setSearching] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const deferredQuery = useDeferredValue(query)
 
   useEffect(() => {
+    setError('')
     Promise.all([productApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 3 })])
       .then(([products, places]) => {
         setMedicines(products.items.map(toMedicine))
         setPharmacies(places.items.map(toPharmacy))
       })
       .catch((requestError) => setError(requestError.message))
-  }, [])
+  }, [reloadKey])
 
   useEffect(() => {
     const term = deferredQuery.trim()
@@ -126,10 +128,11 @@ function HomePage() {
         <div><Search size={20} /><span><strong>Live availability</strong><small>Search before you travel</small></span></div>
         <div><TrendingDown size={20} /><span><strong>Clear naira pricing</strong><small>Compare local listings</small></span></div>
       </section>
-      {error && <div className="notice-bar" role="alert">{error}</div>}
       <section className="home-section medicine-edit">
         <div className="home-section-heading"><div><span>THE MEDICINE SHELF</span><h2>Start with what you need.</h2></div><Link className="editorial-link" to="/medicines">Browse all medicines <ArrowUpRight size={17} /></Link></div>
-        <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>
+        {error
+          ? <div className="home-catalogue-status" role="alert"><span><WifiOff size={21} /></span><div><strong>The medicine shelf is taking a moment.</strong><small>{error}</small></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>
+          : <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>}
       </section>
       <section className="home-pharmacy-section">
         <div className="pharmacy-section-copy"><span>IN YOUR NEIGHBOURHOOD</span><h2>A trusted counter is closer than you think.</h2><p>Find participating pharmacies and check their current medicine listings.</p><Link className="button primary" to="/pharmacies">Explore the directory <ArrowRight size={17} /></Link></div>
@@ -142,35 +145,74 @@ function HomePage() {
 function MedicineList({ page }) {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [query, setQuery] = useState(searchParams.get('q') || '')
-  const [prescriptionClass, setPrescriptionClass] = useState(searchParams.get('class') || '')
+  const submittedQuery = searchParams.get('q') || ''
+  const prescriptionClass = searchParams.get('class') || ''
+  const [query, setQuery] = useState(submittedQuery)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => setQuery(submittedQuery), [submittedQuery])
 
   useEffect(() => {
     setLoading(true)
     setError('')
-    const request = query.trim().length >= 2
-      ? discoveryApi.medicines({ q: query.trim(), prescriptionClass: prescriptionClass || undefined, includeUnavailable: true, limit: 50 })
+    const request = submittedQuery.trim().length >= 2
+      ? discoveryApi.medicines({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, includeUnavailable: true, limit: 50 })
       : productApi.list({ prescriptionClass: prescriptionClass || undefined, limit: 50 })
     request.then((result) => setItems(result.items.map(toMedicine)))
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false))
-  }, [query, prescriptionClass])
+  }, [submittedQuery, prescriptionClass, reloadKey])
+
+  function updateSearch(nextQuery, nextClass = prescriptionClass) {
+    setSearchParams({ ...(nextQuery ? { q: nextQuery } : {}), ...(nextClass ? { class: nextClass } : {}) })
+  }
 
   function submit(event) {
     event.preventDefault()
-    setSearchParams({ ...(query ? { q: query } : {}), ...(prescriptionClass ? { class: prescriptionClass } : {}) })
+    updateSearch(query.trim())
   }
 
+  const resultHeading = submittedQuery ? `Matches for “${submittedQuery}”` : 'Browse the medicine shelf'
+  const resultSummary = loading ? 'Checking the live catalogue…' : error ? 'Catalogue status' : `${items.length} ${items.length === 1 ? 'medicine' : 'medicines'} found`
+
   return (
-    <>
-      <PageHeading eyebrow="MEDICINE DIRECTORY" title={page === 'results' ? 'Search results' : 'Find a medicine'} description="Search the live product catalogue and participating pharmacy inventory." />
-      <form className="directory-search" onSubmit={submit}><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by medicine, brand or strength" aria-label="Search medicines" /><button className="button primary">Search</button></form>
-      <div className="directory-toolbar"><div className="filter-tabs"><button className={!prescriptionClass ? 'selected' : ''} onClick={() => setPrescriptionClass('')}>All</button>{['otc', 'pharmacy_only', 'prescription_only'].map((value) => <button key={value} className={prescriptionClass === value ? 'selected' : ''} onClick={() => setPrescriptionClass(value)}>{titleCase(value)}</button>)}</div><span className="results-count"><SlidersHorizontal size={15} /> {items.length} medicines</span></div>
-      <RequestState loading={loading} error={error} empty={!items.length}><div className="medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div></RequestState>
-    </>
+    <div className="medicine-directory-page">
+      <section className="directory-hero-panel">
+        <div className="directory-hero-copy">
+          <span>MEDICINE DIRECTORY · NIGERIA</span>
+          <h1>{page === 'results' ? 'Search, without the runaround.' : 'Find the right medicine.'}</h1>
+          <p>Search products, compare available strengths and continue to participating pharmacies.</p>
+        </div>
+        <form className="directory-search directory-search-refined" onSubmit={submit} role="search">
+          <Search size={21} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Medicine, brand or strength" aria-label="Search medicines" autoComplete="off" />
+          <button className="button primary" type="submit">Search <ArrowRight size={16} /></button>
+        </form>
+        <div className="directory-quick-searches"><span>Popular searches</span>{['Paracetamol', 'Amoxicillin', 'Vitamin C'].map((term) => <button key={term} type="button" onClick={() => { setQuery(term); updateSearch(term) }}>{term}</button>)}</div>
+      </section>
+
+      <section className="directory-results-panel">
+        <div className="directory-results-head">
+          <div><span>CATALOGUE RESULTS</span><h2>{resultHeading}</h2><p>{submittedQuery ? 'Showing the closest catalogue matches across participating pharmacies.' : 'Explore available products or narrow the shelf by medicine class.'}</p></div>
+          <span className="results-count"><SlidersHorizontal size={16} /> {resultSummary}</span>
+        </div>
+        <div className="directory-toolbar">
+          <div className="filter-tabs" aria-label="Filter medicines by class">
+            <button type="button" className={!prescriptionClass ? 'selected' : ''} onClick={() => updateSearch(submittedQuery, '')}>All medicines</button>
+            {['otc', 'pharmacy_only', 'prescription_only'].map((value) => <button type="button" key={value} className={prescriptionClass === value ? 'selected' : ''} onClick={() => updateSearch(submittedQuery, value)}>{titleCase(value)}</button>)}
+          </div>
+          {(submittedQuery || prescriptionClass) && <button type="button" className="directory-clear" onClick={() => { setQuery(''); updateSearch('', '') }}>Clear filters</button>}
+        </div>
+
+        {loading && <div className="directory-skeleton-grid" aria-label="Loading medicines">{Array.from({ length: 6 }, (_, index) => <div className="directory-skeleton-card" key={index}><span /><i /><i /></div>)}</div>}
+        {!loading && error && <div className="directory-status-card" role="alert"><span><WifiOff size={24} /></span><div><strong>The live catalogue is temporarily unavailable.</strong><p>{error}</p></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>}
+        {!loading && !error && !items.length && <div className="directory-status-card"><span><Search size={24} /></span><div><strong>No medicine matched that search.</strong><p>Try a generic name, brand name or a shorter strength.</p></div><button type="button" onClick={() => { setQuery(''); updateSearch('', '') }}>Browse all</button></div>}
+        {!loading && !error && !!items.length && <div className="medicine-grid directory-medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>}
+      </section>
+    </div>
   )
 }
 
