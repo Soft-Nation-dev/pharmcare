@@ -1169,7 +1169,7 @@ body {
   letter-spacing: -1.5px;
 }
 .public-search-shell .directory-search.directory-search-refined {
-  width: min(920px, 72vw);
+  width: min(860px, 68vw);
   height: 82px;
   margin-top: 30px;
   padding: 9px 10px 9px 24px;
@@ -1234,29 +1234,29 @@ body {
   .public-search-shell .directory-hero-art img { width: 116%; }
 }
 
-/* Silver-sage pill search controls */
+/* Soft glass search controls blended with the hero */
 .public-home-shell .hero-search,
 .public-search-shell .directory-search.directory-search-refined {
   overflow: hidden;
-  border: 1px solid #9eaba4;
+  border: 1px solid rgba(46, 109, 82, .24);
   border-radius: 999px;
   background:
-    linear-gradient(90deg, rgba(255,255,255,.34) 0 58%, rgba(194, 218, 200, .3) 100%),
-    linear-gradient(180deg, #f4f5f2 0%, #d9ddda 42%, #bfc6c2 78%, #d8ddda 100%);
+    linear-gradient(90deg, rgba(255,254,250,.88) 0 58%, rgba(218, 238, 220, .76) 100%),
+    rgba(248, 250, 245, .72);
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.95),
-    inset 0 -2px 0 rgba(89, 182, 105, .7),
-    0 2px 4px rgba(23, 58, 44, .14),
-    0 16px 34px rgba(22, 77, 53, .1);
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(73, 155, 94, .35),
+    0 14px 34px rgba(22, 77, 53, .1);
+  backdrop-filter: blur(16px) saturate(115%);
 }
 .public-home-shell .hero-search:focus-within,
 .public-search-shell .directory-search.directory-search-refined:focus-within {
-  border-color: #7b9f8b;
+  border-color: rgba(42, 122, 87, .42);
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.95),
-    inset 0 -3px 0 rgba(65, 180, 88, .82),
-    0 0 0 4px rgba(76, 154, 105, .1),
-    0 20px 42px rgba(22, 77, 53, .14);
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(56, 157, 82, .48),
+    0 0 0 4px rgba(76, 154, 105, .08),
+    0 18px 38px rgba(22, 77, 53, .12);
 }
 .public-home-shell .hero-search input,
 .public-search-shell .directory-search-refined input {
@@ -1266,7 +1266,7 @@ body {
 .public-home-shell .hero-search input::placeholder,
 .public-search-shell .directory-search-refined input::placeholder { color: #65736c; }
 .public-home-shell .hero-search {
-  height: 68px;
+  height: 64px;
   padding: 7px 8px 7px 24px;
 }
 .public-home-shell .hero-search button,
@@ -1275,30 +1275,30 @@ body {
   padding: 0;
   display: grid;
   place-items: center;
-  border: 2px solid rgba(255,255,255,.82);
+  border: 1px solid rgba(255,255,255,.78);
   border-radius: 50%;
-  background: linear-gradient(145deg, #34423c, #17211d);
+  background: linear-gradient(145deg, #17684d, #0a4635);
   color: #fff;
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.18),
-    0 3px 8px rgba(11, 35, 26, .25);
+    inset 0 1px 1px rgba(255,255,255,.2),
+    0 3px 9px rgba(11, 67, 45, .2);
 }
-.public-home-shell .hero-search button { width: 52px; height: 52px; }
+.public-home-shell .hero-search button { width: 48px; height: 48px; }
 .public-home-shell .hero-search button:hover,
 .public-search-shell .directory-search-refined .button:hover {
-  background: linear-gradient(145deg, #1f5d47, #0a382a);
+  background: linear-gradient(145deg, #21815f, #0a4635);
   transform: scale(1.03);
 }
 .public-search-shell .directory-search.directory-search-refined {
-  height: 92px;
-  padding: 9px 11px 9px 30px;
+  height: 82px;
+  padding: 8px 10px 8px 28px;
 }
-.public-search-shell .directory-search-refined input { font-size: 18px; }
+.public-search-shell .directory-search-refined input { font-size: 16px; }
 .public-search-shell .directory-search-refined .button {
-  width: 70px;
-  min-width: 70px;
-  height: 70px;
-  min-height: 70px;
+  width: 62px;
+  min-width: 62px;
+  height: 62px;
+  min-height: 62px;
 }
 
 @media (max-width: 700px) {
