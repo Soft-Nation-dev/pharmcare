@@ -70,7 +70,7 @@ export default function PortalLayout() {
       </aside>}
       {role === 'customer' && <header className="public-header">
         <Link className="brand-lockup public-brand" to="/" onClick={() => setMenuOpen(false)}>
-          <span className="brand-symbol"><Pill size={21} strokeWidth={2.1} /></span>
+          <span className="public-brand-mark"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
           <span>pharm<span>care</span><small>THE LOCAL APOTHECARY</small></span>
         </Link>
         <nav className={`public-nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">

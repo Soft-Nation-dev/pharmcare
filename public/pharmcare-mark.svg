@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">PharmCare mark</title>
+  <rect x="12" y="39" width="62" height="28" rx="7" fill="#07978f"/>
+  <rect x="31" y="20" width="28" height="66" rx="7" fill="#07978f"/>
+  <rect x="65" y="20" width="17" height="17" rx="4" fill="#183a53"/>
+  <rect x="80" y="9" width="9" height="9" rx="2.5" fill="#183a53"/>
+</svg>
