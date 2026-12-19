@@ -281,3 +281,135 @@
     padding-left: 9px !important;
   }
 }
+
+
+/* Final viewport-specific fixes verified against the latest phone captures. */
+@media (max-width: 700px) {
+  /* The home shelf and Find Medicine results must never squeeze cards into
+     two columns on a phone. Keep the medicine tile itself as a stable row. */
+  .public-home-shell .medicine-grid.home-medicine-grid,
+  .public-search-shell .medicine-grid.directory-medicine-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile,
+  .public-search-shell .directory-medicine-grid > .medicine-tile {
+    display: grid !important;
+    grid-template-columns: 112px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(148px, auto) !important;
+    grid-auto-flow: row !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 148px !important;
+    overflow: hidden !important;
+    writing-mode: horizontal-tb !important;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile > .medicine-art,
+  .public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-art {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 148px !important;
+    flex: none !important;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile > .medicine-info,
+  .public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-info {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px 13px !important;
+    gap: 6px !important;
+    writing-mode: horizontal-tb !important;
+  }
+  .public-home-shell .home-medicine-grid .medicine-brand,
+  .public-home-shell .home-medicine-grid .medicine-info strong,
+  .public-home-shell .home-medicine-grid .medicine-info > span,
+  .public-home-shell .home-medicine-grid .medicine-bottom,
+  .public-search-shell .directory-medicine-grid .medicine-brand,
+  .public-search-shell .directory-medicine-grid .medicine-info strong,
+  .public-search-shell .directory-medicine-grid .medicine-info > span,
+  .public-search-shell .directory-medicine-grid .medicine-bottom {
+    writing-mode: horizontal-tb !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+    max-width: 100% !important;
+  }
+  .public-home-shell .home-medicine-grid .medicine-info strong,
+  .public-search-shell .directory-medicine-grid .medicine-info strong {
+    font-size: clamp(17px, 4.8vw, 21px) !important;
+    line-height: 1.12 !important;
+  }
+  .public-home-shell .home-medicine-grid .medicine-bottom,
+  .public-search-shell .directory-medicine-grid .medicine-bottom {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin-top: 3px !important;
+    padding-top: 8px !important;
+  }
+
+  /* Enlarge the actual illustration inside the Find Medicine hero canvas.
+     The source artwork has substantial built-in green negative space below
+     the counter, so a modest crop is needed for it to read as full-bleed. */
+  .public-search-shell .directory-hero-art img {
+    object-fit: cover !important;
+    object-position: 50% 28% !important;
+    transform: scale(1.62) !important;
+    transform-origin: 50% 28% !important;
+  }
+  .public-search-shell .directory-hero-art::after {
+    background:
+      linear-gradient(180deg, rgba(3, 42, 31, .20) 0%, rgba(3, 42, 31, .42) 48%, rgba(3, 42, 31, .66) 100%),
+      linear-gradient(90deg, rgba(3, 42, 31, .34), rgba(3, 54, 39, .08)) !important;
+  }
+  .public-search-shell .directory-hero-copy {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 28px 16px 32px !important;
+  }
+  .public-search-shell .directory-hero-copy h1 {
+    color: #fffdf4 !important;
+    text-shadow: 0 2px 18px rgba(0, 35, 25, .36) !important;
+  }
+  .public-search-shell .directory-quick-searches button {
+    color: #f8fff7 !important;
+    background: rgba(255, 255, 255, .17) !important;
+    border-color: rgba(255, 255, 255, .38) !important;
+  }
+
+  /* Use the phone's width rather than wasting it on nested side gutters. */
+  .public-search-shell .page-content {
+    padding-right: 6px !important;
+    padding-left: 6px !important;
+  }
+  .public-search-shell .directory-results-panel {
+    width: 100% !important;
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .public-home-shell .home-medicine-grid > .medicine-tile,
+  .public-search-shell .directory-medicine-grid > .medicine-tile {
+    grid-template-columns: 100px minmax(0, 1fr) !important;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile > .medicine-info,
+  .public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-info {
+    padding-right: 10px !important;
+    padding-left: 10px !important;
+  }
+}
