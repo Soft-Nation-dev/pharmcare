@@ -303,7 +303,7 @@ function MedicineList({ page }) {
         {!loading && error && <div className="directory-status-card" role="alert"><span><WifiOff size={24} /></span><div><strong>The live catalogue is temporarily unavailable.</strong><p>{error}</p></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>}
         {!loading && !error && !items.length && <div className="directory-status-card"><span><Search size={24} /></span><div><strong>No medicine matched that search.</strong><p>Try a generic name, brand name or a shorter strength.</p></div><button type="button" onClick={() => { setQuery(''); updateSearch('', '') }}>Browse all</button></div>}
         {!loading && !error && !!items.length && <>
-          <div className="medicine-grid directory-medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>
+          <div className="medicine-grid directory-medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => openMedicine(medicine.id)} />)}</div>
           {pagination.page < pagination.pages && <div className="catalogue-load-more"><span>Showing {items.length} of {pagination.total}</span><button type="button" className="button secondary" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <><LoaderCircle className="spin" size={16} /> Loading medicines</> : <>Load more medicines <ArrowRight size={16} /></>}</button></div>}
         </>}
       </section>
