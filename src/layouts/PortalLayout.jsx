@@ -151,6 +151,7 @@ export default function PortalLayout() {
       {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}>
         <aside id="pharmcare-mobile-menu" className="mobile-menu-drawer" aria-label="Mobile navigation" onClick={(event) => event.stopPropagation()}>
           <div className="mobile-menu-cover">
+            <img className="mobile-menu-cover-art" src={`${import.meta.env.BASE_URL}pharmcare-hero-green.png`} alt="" aria-hidden="true" />
             <div className="mobile-menu-brand-row">
               <Link className="mobile-menu-brand" to="/" onClick={() => setMenuOpen(false)}>
                 <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
