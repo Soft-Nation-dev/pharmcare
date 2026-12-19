@@ -1986,3 +1986,370 @@ body {
   .public-home-shell .customer-hero .hero-copy { padding-inline:18px; }
   .public-home-shell .customer-hero h1 { font-size:clamp(40px,11.2vw,48px); }
 }
+
+
+/* Consolidated responsive layout correction for public medicine pages.
+   Keep the immersive visual language, but give content a predictable width. */
+.public-search-shell .page-content {
+  width: 100%;
+  max-width: none;
+  padding: 0 0 72px;
+}
+.public-search-shell .medicine-directory-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  gap: 28px;
+}
+.public-search-shell .directory-hero-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  min-height: clamp(540px, 76svh, 760px);
+  padding: clamp(105px, 12vh, 145px) clamp(34px, 6vw, 100px) 70px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(238, 249, 229, .82), transparent 31%),
+    linear-gradient(135deg, #e6f1e5 0%, #b9dcc4 48%, #75b995 100%);
+}
+.public-search-shell .directory-hero-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 62%;
+  height: 100%;
+  border-radius: 0 38% 48% 0 / 0 38% 62% 0;
+  background: linear-gradient(145deg, #fffef9 0%, #f8faf1 100%);
+  box-shadow: 20px 0 60px rgba(29, 86, 59, .07);
+}
+.public-search-shell .directory-hero-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -7%;
+  bottom: -22%;
+  width: 45%;
+  height: 42%;
+  border-radius: 50%;
+  background: rgba(241, 249, 234, .45);
+  pointer-events: none;
+}
+.public-search-shell .directory-hero-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+}
+.public-search-shell .directory-hero-copy h1 {
+  max-width: 620px;
+  margin: 0;
+  color: #164e3c;
+  font-family: var(--serif);
+  font-size: clamp(44px, 5vw, 70px);
+  line-height: .98;
+  letter-spacing: -1.8px;
+  text-wrap: balance;
+}
+.public-search-shell .directory-search.directory-search-refined {
+  width: min(100%, 620px);
+  min-height: 64px;
+  margin-top: 30px;
+  padding: 6px 7px 6px 18px;
+  border: 1px solid rgba(25, 91, 66, .15);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 14px 34px rgba(22, 77, 53, .12);
+}
+.public-search-shell .directory-search-refined input {
+  min-width: 0;
+  font-size: 15px;
+}
+.public-search-shell .directory-search-refined .button {
+  min-width: 48px;
+  min-height: 50px;
+  border-radius: 12px;
+  padding-inline: 15px;
+}
+.public-search-shell .directory-quick-searches {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+.public-search-shell .directory-quick-searches button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(34, 104, 72, .2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .48);
+  color: #315f4e;
+  font-size: 11px;
+}
+.public-search-shell .directory-hero-art {
+  position: relative;
+  z-index: 2;
+  inset: auto;
+  display: flex;
+  min-width: 0;
+  min-height: 380px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  background: transparent;
+}
+.public-search-shell .directory-hero-art img {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: min(112%, 680px);
+  max-width: none;
+  height: auto;
+  opacity: .98;
+  object-fit: contain;
+  transform: none;
+  filter: drop-shadow(0 22px 25px rgba(12, 73, 50, .14));
+  animation: art-float 6s ease-in-out infinite;
+}
+.public-search-shell .directory-results-panel {
+  width: calc(100% - clamp(32px, 8vw, 120px));
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 42px);
+  border: 1px solid #e5eadd;
+  border-radius: 24px;
+  background: #fffef9;
+  box-shadow: 0 16px 45px rgba(43, 75, 50, .055);
+}
+.public-search-shell .directory-results-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+.public-search-shell .medicine-grid.directory-medicine-grid,
+.public-search-shell .directory-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 18px;
+  width: 100%;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 17px;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-art {
+  display: grid;
+  width: 100%;
+  height: 185px;
+  min-height: 185px;
+  flex: 0 0 185px;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-art > img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-info {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 17px;
+  gap: 7px;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile .medicine-info > strong {
+  font-size: 20px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile .medicine-info > span,
+.public-search-shell .directory-medicine-grid > .medicine-tile .medicine-brand {
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile .medicine-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile .medicine-bottom > b {
+  font-size: 21px;
+}
+.public-search-shell .directory-medicine-grid > .medicine-tile .medicine-bottom > span {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.public-home-shell .home-medicine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px;
+}
+.public-home-shell .home-medicine-grid > .medicine-tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.public-home-shell .home-medicine-grid > .medicine-tile > .medicine-art {
+  width: 100%;
+  height: 170px;
+  min-height: 170px;
+  flex: 0 0 170px;
+}
+.public-home-shell .home-medicine-grid > .medicine-tile > .medicine-info {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .public-search-shell .directory-hero-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+    min-height: 570px;
+    padding: 105px 28px 48px;
+  }
+  .public-search-shell .directory-hero-panel::before { width: 70%; }
+  .public-search-shell .directory-hero-art { min-height: 300px; }
+  .public-search-shell .directory-hero-art img { width: 125%; }
+  .public-search-shell .directory-results-panel {
+    width: calc(100% - 36px);
+  }
+}
+@media (max-width: 700px) {
+  .public-search-shell .directory-hero-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding: 104px 22px 0;
+    gap: 4px;
+    border-radius: 0 0 25px 25px;
+    background: linear-gradient(145deg, #e6f1e5 0%, #acd6b9 55%, #5da987 100%);
+  }
+  .public-search-shell .directory-hero-panel::before {
+    width: 100%;
+    height: 76%;
+    border-radius: 0 0 42% 0 / 0 0 14% 0;
+    background: linear-gradient(145deg, #fffef9 0%, #f8faf1 100%);
+  }
+  .public-search-shell .directory-hero-panel::after { width: 75%; height: 25%; right: -15%; bottom: -8%; }
+  .public-search-shell .directory-hero-copy {
+    align-items: flex-start;
+    text-align: left;
+    padding: 18px 0 12px;
+  }
+  .public-search-shell .directory-hero-copy h1 {
+    font-size: clamp(36px, 9vw, 48px);
+    line-height: 1;
+  }
+  .public-search-shell .directory-search.directory-search-refined {
+    min-height: 58px;
+    margin-top: 22px;
+    border-radius: 14px;
+  }
+  .public-search-shell .directory-search-refined .button { min-height: 44px; }
+  .public-search-shell .directory-quick-searches { gap: 7px; }
+  .public-search-shell .directory-quick-searches button { min-height: 33px; padding-inline: 11px; font-size: 10px; }
+  .public-search-shell .directory-hero-art {
+    min-height: 230px;
+    height: 230px;
+    margin: 0 -8px;
+  }
+  .public-search-shell .directory-hero-art img {
+    width: min(100%, 390px);
+    max-height: 235px;
+    object-fit: contain;
+  }
+  .public-search-shell .directory-results-panel {
+    width: calc(100% - 24px);
+    margin: 16px auto 0;
+    padding: 20px 15px;
+    border-radius: 18px;
+  }
+  .public-search-shell .medicine-grid.directory-medicine-grid,
+  .public-search-shell .directory-skeleton-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .public-search-shell .directory-medicine-grid > .medicine-tile {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-rows: minmax(140px, auto);
+    min-height: 140px;
+    border-radius: 15px;
+  }
+  .public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-art {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 140px;
+    flex: none;
+  }
+  .public-search-shell .directory-medicine-grid > .medicine-tile > .medicine-info {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: center;
+    padding: 11px 12px;
+    gap: 5px;
+  }
+  .public-search-shell .directory-medicine-grid > .medicine-tile .medicine-info > strong {
+    font-size: clamp(16px, 4.8vw, 20px);
+  }
+  .public-search-shell .directory-medicine-grid > .medicine-tile .medicine-bottom {
+    flex-wrap: wrap;
+    padding-top: 8px;
+    gap: 5px;
+  }
+  .public-home-shell .home-medicine-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-rows: minmax(140px, auto);
+    min-height: 140px;
+    border-radius: 15px;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile > .medicine-art {
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    min-height: 140px;
+    flex: none;
+  }
+  .public-home-shell .home-medicine-grid > .medicine-tile > .medicine-info {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: center;
+    padding: 11px 12px;
+  }
+}
+@media (max-width: 390px) {
+  .public-search-shell .directory-medicine-grid > .medicine-tile,
+  .public-home-shell .home-medicine-grid > .medicine-tile {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
