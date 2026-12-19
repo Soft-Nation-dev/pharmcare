@@ -194,3 +194,90 @@
     padding-left: 9px !important;
   }
 }
+
+
+/* Deterministic full-bleed mobile hero sizing.
+   Use an explicit block height (not only min-height) so the artwork always
+   owns the complete hero canvas regardless of copy height or reveal timing. */
+@media (max-width: 700px) {
+  .public-hero-shell .reveal-on-scroll,
+  .public-hero-shell .reveal-on-scroll.is-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .public-home-shell .customer-hero {
+    height: clamp(540px, 78svh, 760px) !important;
+    min-height: 0 !important;
+  }
+  .public-home-shell .customer-hero .hero-showcase {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .public-home-shell .customer-hero .hero-pharmacy-art {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: 50% 50% !important;
+    transform: scale(1.08) !important;
+    transform-origin: center !important;
+  }
+  .public-home-shell .customer-hero .hero-copy {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+
+  .public-search-shell .directory-hero-panel {
+    height: clamp(520px, 74svh, 700px) !important;
+    min-height: 0 !important;
+  }
+  .public-search-shell .directory-hero-art {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .public-search-shell .directory-hero-art img {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: 50% 50% !important;
+    transform: scale(1.08) !important;
+    transform-origin: center !important;
+  }
+  .public-search-shell .directory-hero-copy {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    justify-content: center !important;
+  }
+
+  /* Horizontal room: only the outer shell spacing changes, not its controls. */
+  .public-search-shell .page-content {
+    padding-right: 7px !important;
+    padding-left: 7px !important;
+  }
+  .public-search-shell .medicine-directory-page {
+    gap: 12px !important;
+  }
+  .public-search-shell .directory-results-panel {
+    width: 100% !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding-right: 9px !important;
+    padding-left: 9px !important;
+  }
+}
