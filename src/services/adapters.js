@@ -31,7 +31,7 @@ export const toPharmacy = (pharmacy = {}) => ({
   distanceKm: pharmacy.distanceKm,
   verified: pharmacy.verificationStatus === 'verified',
   verificationStatus: pharmacy.verificationStatus,
-  phone: pharmacy.contactNumber || '',
+  phone: pharmacy.contactNumber || pharmacy.phone || '',
   email: pharmacy.email || '',
   initials: initialsFor(pharmacy.name || pharmacy.pharmacyName),
   color: toneFor(pharmacy._id || pharmacy.id || pharmacy.name),
