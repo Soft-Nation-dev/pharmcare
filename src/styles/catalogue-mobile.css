@@ -1,0 +1,151 @@
+/* Focused responsive refinement for the public medicine catalogue */
+.public-shell .medicine-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(145deg, #f7f8f1, #e8eee4);
+}
+.public-shell .medicine-art > img {
+  display: block;
+  width: min(76%, 190px);
+  height: 78%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 12px 16px rgba(27, 54, 39, .12));
+}
+.public-shell .medicine-art.image-failed > img { display: none; }
+.public-shell .medicine-art .medicine-art-fallback { display: none; }
+.public-shell .medicine-art.image-failed .medicine-art-fallback { display: grid; }
+.public-shell .detail-art.medicine-art > img {
+  width: min(80%, 300px);
+  height: 82%;
+}
+.public-shell .medicine-tile { min-width: 0; overflow: hidden; }
+.public-shell .medicine-info { min-width: 0; }
+.public-shell .medicine-brand,
+.public-shell .medicine-info > strong,
+.public-shell .medicine-info > span { overflow-wrap: anywhere; }
+.public-shell .directory-toolbar { min-width: 0; }
+.public-shell .filter-tabs { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.public-shell .filter-tabs::-webkit-scrollbar { display: none; }
+
+@media (max-width: 940px) {
+  .public-shell .customer-hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
+  }
+  .public-shell .customer-hero .hero-copy { padding: 48px 34px; }
+  .public-shell .customer-hero h1 { font-size: clamp(42px, 6vw, 58px); letter-spacing: -1.8px; }
+  .public-shell .hero-showcase { min-height: 360px; }
+  .public-shell .home-medicine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-shell .medicine-grid:not(.home-medicine-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-shell .home-pharmacy-section { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+@media (max-width: 700px) {
+  .public-shell .page-content {
+    padding: 12px 12px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .public-shell .customer-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 20px;
+    min-height: 0;
+  }
+  .public-shell .customer-hero::before { inset: 9px; border-radius: 14px; }
+  .public-shell .customer-hero .hero-copy { padding: 28px 22px 22px; }
+  .public-shell .hero-brand-lockup { margin-bottom: 8px; }
+  .public-shell .customer-hero h1 {
+    margin: 18px 0 16px;
+    max-width: 100%;
+    font-size: clamp(35px, 9vw, 48px);
+    line-height: .98;
+    letter-spacing: -1.5px;
+  }
+  .public-shell .customer-hero h1 br { display: none; }
+  .public-shell .hero-search-stage { margin-top: 16px; width: 100%; max-width: none; }
+  .public-shell .hero-search { height: 56px; padding: 5px 6px 5px 13px; gap: 8px; border-radius: 12px; }
+  .public-shell .hero-search input { font-size: 14px; }
+  .public-shell .hero-search button { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 9px; }
+  .public-shell .quick-searches { margin-top: 12px; gap: 6px; }
+  .public-shell .quick-searches button { padding: 7px 9px; font-size: 10px; }
+  .public-shell .hero-showcase { display: none; }
+  .public-shell .trust-ribbon {
+    margin: 12px 0 0;
+    padding: 12px 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    border-radius: 14px;
+  }
+  .public-shell .trust-ribbon > div { min-width: 0; gap: 6px; align-items: flex-start; }
+  .public-shell .trust-ribbon svg { width: 16px; height: 16px; flex: 0 0 auto; }
+  .public-shell .trust-ribbon strong { font-size: 9px; line-height: 1.25; }
+  .public-shell .trust-ribbon small { display: none; }
+  .public-shell .home-section { margin-top: 34px; }
+  .public-shell .home-section-heading {
+    margin-bottom: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .public-shell .home-section-heading h2,
+  .public-shell .pharmacy-section-copy h2 {
+    font-size: clamp(29px, 7.8vw, 38px);
+    line-height: 1.05;
+    letter-spacing: -.7px;
+  }
+  .public-shell .editorial-link { font-size: 11px; }
+  .public-shell .catalogue-disclaimer { margin: 0 0 12px; font-size: 11px; line-height: 1.5; }
+  .public-shell .home-medicine-grid,
+  .public-shell .medicine-grid:not(.home-medicine-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .public-shell .medicine-tile { border-radius: 13px; }
+  .public-shell .medicine-art { height: clamp(116px, 34vw, 150px); }
+  .public-shell .medicine-art > img { width: 82%; height: 82%; }
+  .public-shell .medicine-info { padding: 10px 10px 11px; gap: 5px; }
+  .public-shell .medicine-brand { font-size: 9px; line-height: 1.35; }
+  .public-shell .medicine-info > strong { font-size: 15px; line-height: 1.18; }
+  .public-shell .medicine-info > span { font-size: 9px; line-height: 1.35; }
+  .public-shell .medicine-bottom { margin-top: 6px; padding-top: 8px; gap: 5px; }
+  .public-shell .medicine-bottom > b { font-size: 15px; }
+  .public-shell .medicine-bottom > span { gap: 2px; font-size: 9px; }
+  .public-shell .directory-hero-panel { min-height: 0; padding: 22px 16px; border-radius: 17px; }
+  .public-shell .directory-hero-copy { width: 100%; max-width: none; }
+  .public-shell .directory-hero-copy h1 { font-size: clamp(30px, 8vw, 40px); line-height: 1.02; }
+  .public-shell .directory-hero-art { display: none; }
+  .public-shell .directory-search { min-height: 54px; gap: 8px; padding: 5px; }
+  .public-shell .directory-search input { min-width: 0; font-size: 14px; }
+  .public-shell .directory-search .button { min-height: 44px; width: 46px; padding: 0; }
+  .public-shell .directory-results-panel { margin-top: 16px; padding: 15px 12px; border-radius: 16px; }
+  .public-shell .directory-results-head { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .public-shell .directory-results-head h2 { font-size: 20px; }
+  .public-shell .directory-toolbar { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .public-shell .filter-tabs { width: 100%; padding-bottom: 4px; }
+  .public-shell .filter-tabs button { flex: 0 0 auto; min-height: 38px; padding: 8px 12px; }
+  .public-shell .directory-medicine-grid { margin-top: 12px; }
+  .public-shell .home-pharmacy-section { margin-top: 38px; padding: 22px 16px; border-radius: 18px; }
+  .public-shell .home-pharmacy-section .pharmacy-section-copy { min-width: 0; }
+  .public-shell .pharmacy-card-stack { min-width: 0; }
+  .public-shell .pharmacy-card { padding: 12px; gap: 9px; }
+  .public-shell .detail-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .public-shell .detail-top .detail-art { min-height: 210px; max-height: 260px; }
+  .public-shell .detail-copy h1 { font-size: clamp(27px, 7vw, 36px); overflow-wrap: anywhere; }
+  .public-shell .detail-subtitle { flex-wrap: wrap; row-gap: 6px; }
+  .public-shell .safety-note { min-width: 0; }
+  .public-shell .search-suggestions { max-height: min(55vh, 390px); overflow-y: auto; }
+}
+
+@media (max-width: 380px) {
+  .public-shell .page-content { padding-inline: 9px; }
+  .public-shell .home-medicine-grid,
+  .public-shell .medicine-grid:not(.home-medicine-grid) { gap: 8px; }
+  .public-shell .medicine-info { padding: 9px; }
+  .public-shell .medicine-info > strong { font-size: 14px; }
+  .public-shell .medicine-bottom > span { font-size: 8px; }
+  .public-shell .trust-ribbon { padding-inline: 5px; }
+}
