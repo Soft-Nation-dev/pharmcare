@@ -31,3 +31,8 @@ npm run dev
 Authentication, pharmacy verification, product discovery, inventory and administration use the configured API. Complaints/reports remain disabled until an audited backend workflow is available.
 
 There is no payment, checkout, delivery, diagnosis, prescription or online-consultation workflow.
+
+
+## Medicine catalogue images
+
+Optimised WebP product-pack images are stored in `public/product-images/` and mapped to catalogue entries by `catalogueNumber` in `src/data/medicationCatalogue.json`. The matching `image-manifest.json` lists the supplied product image paths. Product images are served from `/product-images/` in the deployed frontend.
