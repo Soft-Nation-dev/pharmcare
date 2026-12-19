@@ -2353,3 +2353,271 @@ body {
     grid-template-columns: 96px minmax(0, 1fr);
   }
 }
+
+
+/* Price comparison — align the workspace with the public catalogue visual system. */
+.comparison-workspace {
+  display: grid;
+  gap: 18px;
+}
+.comparison-select {
+  min-height: 68px;
+  padding: 12px 18px;
+  gap: 15px;
+  border: 1px solid rgba(34, 84, 58, .12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 8px 24px rgba(26, 64, 44, .035);
+}
+.comparison-select > label {
+  color: #77877d;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.comparison-select select {
+  min-width: 0;
+  max-width: min(560px, 62%);
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #e0e8df;
+  border-radius: 9px;
+  background: #fbfcf8;
+  color: #193f31;
+  font-size: 13px;
+}
+.comparison-select .comparison-source {
+  width: auto;
+  margin-left: auto;
+  padding: 8px 11px;
+  border: 1px solid #e1eadb;
+  border-radius: 999px;
+  background: #f3f8ed;
+  color: #52775e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .65px;
+}
+.comparison-summary {
+  min-height: 148px;
+  margin: 0;
+  padding: 22px 25px;
+  gap: 20px;
+  border: 1px solid rgba(43, 115, 79, .13);
+  border-radius: 17px;
+  background: linear-gradient(112deg, #f8fbf3 0%, #edf5e8 100%);
+  box-shadow: 0 14px 36px rgba(24, 74, 49, .065);
+}
+.summary-medicine {
+  width: 86px;
+  height: 94px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255,255,255,.7);
+}
+.summary-medicine img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.comparison-summary-copy { min-width: 0; flex: 1; }
+.comparison-summary-copy .eyebrow { font-size: 9px; letter-spacing: 1px; }
+.comparison-summary-copy h2 {
+  margin: 7px 0 4px;
+  color: #173d2f;
+  font-family: var(--serif);
+  font-size: clamp(21px, 2vw, 29px);
+  line-height: 1.08;
+}
+.comparison-summary-copy h2 small {
+  color: #7b8b80;
+  font-family: inherit;
+  font-size: .58em;
+  font-weight: 500;
+}
+.comparison-summary-copy p { margin: 0; color: #7b8a80; font-size: 11px; }
+.comparison-summary .summary-price {
+  padding: 0 24px;
+}
+.comparison-summary .summary-price > span { font-size: 9px; letter-spacing: .9px; }
+.comparison-summary .summary-price > strong { font-size: 31px; font-weight: 600; }
+.comparison-summary .savings {
+  min-width: 145px;
+  padding-left: 20px;
+  font-size: 10px;
+}
+.comparison-summary .savings span { display: grid; gap: 5px; }
+.comparison-summary .savings b { font-size: 15px; }
+.comparison-results-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 8px 0 -5px;
+}
+.comparison-results-heading h2 {
+  margin: 5px 0 0;
+  color: #173d2f;
+  font-family: var(--serif);
+  font-size: 25px;
+}
+.comparison-results-heading > span {
+  color: #7b8a80;
+  font-size: 11px;
+}
+.comparison-table-wrap {
+  overflow: hidden;
+  border: 1px solid #e2e9df;
+  border-radius: 15px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 12px 32px rgba(24,74,49,.045);
+}
+.comparison-data-table { white-space: normal; }
+.comparison-data-table th {
+  height: 48px;
+  padding: 0 20px;
+  background: #f5f8f1;
+  color: #718276;
+  font-size: 9px;
+  letter-spacing: .9px;
+}
+.comparison-data-table td {
+  height: 78px;
+  padding: 13px 20px;
+  color: #64766a;
+  font-size: 12px;
+}
+.comparison-data-table td > .comparison-pharmacy-name {
+  display: block;
+  color: #1e4938;
+  font-size: 13px;
+  font-weight: 650;
+}
+.comparison-data-table .best-price {
+  display: inline-block;
+  margin-top: 5px;
+  color: #6b8a56;
+  font-size: 10px;
+  font-weight: 600;
+}
+.comparison-address { display: block; max-width: 430px; line-height: 1.5; }
+.comparison-data-table .price-cell {
+  color: #176044;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.comparison-data-table .table-action {
+  color: #2f7555;
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .comparison-workspace { gap: 13px; }
+  .comparison-select {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 10px;
+    padding: 13px;
+  }
+  .comparison-select > label { grid-column: 1 / -1; }
+  .comparison-select select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .comparison-select .comparison-source {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    margin: 0;
+    padding: 8px;
+    font-size: 8px;
+  }
+  .comparison-summary {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 0;
+    padding: 15px;
+    border-radius: 14px;
+  }
+  .comparison-summary .summary-medicine {
+    grid-column: 1;
+    grid-row: 1;
+    width: 64px;
+    height: 76px;
+  }
+  .comparison-summary-copy {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .comparison-summary-copy h2 { font-size: 22px; }
+  .comparison-summary-copy p { font-size: 10px; }
+  .comparison-summary .summary-price {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid #dce8dd;
+  }
+  .comparison-summary .summary-price > strong { font-size: 22px; }
+  .comparison-summary .savings {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    padding: 10px 0 0 12px;
+    border-left: 1px solid #dce8dd;
+    border-top: 1px solid #dce8dd;
+  }
+  .comparison-results-heading { margin-top: 5px; }
+  .comparison-results-heading h2 { font-size: 22px; }
+  .comparison-table-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .comparison-data-table,
+  .comparison-data-table tbody,
+  .comparison-data-table tr,
+  .comparison-data-table td { display: block; width: 100%; }
+  .comparison-data-table thead { display: none; }
+  .comparison-data-table tbody { display: grid; gap: 10px; }
+  .comparison-data-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 14px;
+    border: 1px solid #e1e9df;
+    border-radius: 13px;
+    background: rgba(255,255,255,.9);
+    box-shadow: 0 8px 20px rgba(24,74,49,.035);
+  }
+  .comparison-data-table td {
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .comparison-data-table td:first-child { grid-column: 1 / -1; }
+  .comparison-data-table td:nth-child(2) { grid-column: 1; }
+  .comparison-data-table td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    font-size: 16px;
+  }
+  .comparison-data-table td:nth-child(4) {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+    border-top: 1px solid #edf1e9;
+  }
+  .comparison-data-table .price-cell { font-size: 17px; }
+}
