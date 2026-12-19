@@ -82,18 +82,7 @@ img, video, canvas, iframe, svg { max-width: 100%; }
   .mobile-menu-foot { display: grid; gap: 13px; margin-top: auto; padding-top: 22px; }
   .mobile-menu-foot button, .mobile-menu-foot a { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid #dce6dc; border-radius: 13px; background: white; color: #215b43; font-size: 12px; font-weight: 700; text-decoration: none; }
   .mobile-menu-foot small { color: #98a198; font-size: 10px; text-align: center; }
-  .mobile-bottom-nav {
-    position: fixed; z-index: 40; inset: auto 0 0;
-    min-height: 68px; padding: 7px 8px calc(7px + var(--mobile-safe-bottom));
-    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px;
-    border-top: 1px solid rgba(35,82,60,.1); background: rgba(255,255,251,.96);
-    box-shadow: 0 -10px 35px rgba(27,61,43,.09); backdrop-filter: blur(18px) saturate(140%);
-  }
-  .mobile-bottom-nav a { min-width: 0; min-height: 52px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; color: #829087; font-size: 9px; font-weight: 650; line-height: 1.1; text-align: center; text-decoration: none; }
-  .mobile-bottom-nav a svg { width: 19px; height: 19px; }
-  .mobile-bottom-nav a.active { background: #eaf3eb; color: #176b4e; }
-  .public-map-shell .mobile-bottom-nav { display: none; }
-  .table-wrap, .comparison-table-wrap, .inventory-table-wrap { margin-inline: 0; border-radius: 12px; }
+  .public-map-shell .table-wrap, .comparison-table-wrap, .inventory-table-wrap { margin-inline: 0; border-radius: 12px; }
   .data-table { min-width: 620px; }
   .form-grid { grid-template-columns: minmax(0,1fr) !important; }
   .profile-layout, .pharmacy-detail-grid, .verification-content-grid, .review-grid,
@@ -148,8 +137,6 @@ img, video, canvas, iframe, svg { max-width: 100%; }
 @media (max-width: 390px) {
   .page-content { padding-inline: 11px !important; }
   .mobile-menu-drawer { width: min(360px, 91vw); padding-inline: 16px; }
-  .mobile-bottom-nav { padding-inline: 4px; }
-  .mobile-bottom-nav a { font-size: 8px; }
   .metrics-grid { gap: 7px; }
   .metric-card { padding: 10px; }
   .map-search-panel { top: 72px; }
@@ -158,5 +145,86 @@ img, video, canvas, iframe, svg { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu-drawer { animation: none; }
-  .mobile-bottom-nav a { transition: none; }
+  }
+
+/* Official PharmCare identity and mobile authentication refinement */
+.brand-symbol {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #fff;
+  transform: none;
+}
+.brand-symbol img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; padding: 3px; }
+.brand-symbol svg { display: none; }
+.login-brand img {
+  filter: none;
+  opacity: 1;
+  padding: 4px;
+  border-radius: 13px;
+  background: #fff;
+}
+.welcome-brand img { width: 43px; height: 43px; padding: 4px; border-radius: 12px; background: #fff; object-fit: contain; }
+@media (max-width: 700px) {
+  .auth-screen { min-height: 100svh; display: flex; flex-direction: column; }
+  .auth-brand-panel { min-height: 150px; padding: 22px 20px 18px; }
+  .auth-brand-panel .brand-lockup { padding: 0; }
+  .auth-panel-copy { margin: 22px 0 0; }
+  .auth-panel-copy h2 { max-width: 340px; font-size: clamp(25px, 7vw, 34px); line-height: 1.08; }
+  .auth-panel-copy p, .auth-panel-caption { display: none; }
+  .auth-form-panel { width: 100%; min-width: 0; padding: 22px 18px 16px; }
+  .auth-form-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
+  .auth-form-wrap h1 { font-size: clamp(27px, 7vw, 36px); }
+  .auth-form { gap: 14px; }
+  .auth-form .form-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .auth-form input { width: 100%; min-height: 48px; }
+  .auth-submit { width: 100%; min-height: 50px; justify-content: center; }
+  .auth-footer { padding: 18px 0 0; flex-wrap: wrap; gap: 12px; }
+}
+@media (max-width: 700px) {
+  .login-revival-screen {
+    min-height: 100svh;
+    padding: max(82px, calc(env(safe-area-inset-top) + 76px)) 16px calc(24px + env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0,1fr);
+    align-content: start;
+    justify-items: stretch;
+    gap: 13px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .login-brand { top: max(17px, env(safe-area-inset-top)); left: 17px; gap: 9px; }
+  .login-brand img { width: 39px; height: 39px; }
+  .login-brand strong { font-size: 19px; }
+  .login-welcome-panel { width: 100%; max-width: none; padding: 0; }
+  .login-kicker { font-size: 8px; letter-spacing: 1.2px; }
+  .login-welcome-panel h1 { margin: 11px 0 0; font-size: clamp(39px, 10vw, 54px); line-height: .95; letter-spacing: -1.7px; }
+  .login-welcome-panel h1 br { display: none; }
+  .login-rule, .login-welcome-panel > p, .login-learn-link, .login-trust-note { display: none; }
+  .login-card-wrap { width: 100%; max-width: none; justify-self: stretch; padding: 0 0 8px; }
+  .login-back-link { margin: 0 0 9px; min-height: 30px; }
+  .login-glass-card { padding: 22px 17px; border-radius: 19px; }
+  .login-card-heading > span { font-size: 8px; }
+  .login-card-heading h2 { margin: 7px 0 7px; font-size: clamp(29px, 8vw, 36px); line-height: .98; }
+  .login-card-heading h2 br { display: none; }
+  .login-card-heading p { margin-bottom: 18px; font-size: 10px; }
+  .login-revival-form { gap: 13px; }
+  .login-input-shell { height: 51px; min-width: 0; padding-inline: 12px; }
+  .login-input-shell input { width: 100%; min-width: 0; font-size: 13px; }
+  .login-form-meta { flex-wrap: wrap; gap: 10px; font-size: 9px; }
+  .login-form-meta label { min-height: 30px; }
+  .login-form-meta input { width: 16px; height: 16px; }
+  .login-submit { min-height: 51px; }
+  .login-divider { margin: 17px 0 11px; }
+  .login-signup { font-size: 10px; }
+  .login-portal-links { margin-top: 14px; gap: 16px; flex-wrap: wrap; }
+  .login-portal-links a { min-height: 28px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 380px) {
+  .login-revival-screen { padding-inline: 12px; }
+  .login-glass-card { padding: 19px 14px; }
+  .login-form-meta { font-size: 8px; }
 }
