@@ -1,13 +1,14 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Minus, Navigation, PackageCheck, Phone, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
-import { catalogueApi, discoveryApi, intelligenceApi, userApi } from '../../services/api.js'
+import { catalogueApi, discoveryApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { formatNaira, titleCase } from '../../utils/format.js'
 import { CheckItem, EmptyState, MedicineTile, PageHeading, PharmacyMark, SectionHeading, StatusPill, VerifiedMark } from '../../components/UI.jsx'
 
 const medicineDirectoryCache = new Map()
+let medicineDirectoryScrollY = 0
 
 function RequestState({ loading, error, empty, children }) {
   if (loading) return <div className="pharmcare-loader" role="status"><span className="loader-orbit"><i /><i /><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span><strong>Connecting to PharmCare</strong><small>Checking live local information…</small><span className="loader-line" /></div>
@@ -135,7 +136,7 @@ function HomePage() {
         
         {error
           ? <div className="home-catalogue-status" role="alert"><span><WifiOff size={21} /></span><div><strong>The medicine shelf is taking a moment.</strong><small>{error}</small></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>
-          : <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>}
+          : <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => openMedicine(medicine.id)} />)}</div>}
       </section>
       <section className="home-pharmacy-section">
         <div className="pharmacy-section-copy"><span>IN YOUR NEIGHBOURHOOD</span><h2>A trusted counter is closer than you think.</h2><p>Find participating pharmacies and check their current medicine listings.</p><Link className="button primary" to="/pharmacies">Explore the directory <ArrowRight size={17} /></Link></div>
@@ -172,6 +173,7 @@ function MedicineList({ page }) {
       setPagination(cached.pagination)
       setLoading(false)
       setError('')
+      window.requestAnimationFrame(() => window.scrollTo(0, medicineDirectoryScrollY))
       return
     }
     setLoading(true)
@@ -187,6 +189,11 @@ function MedicineList({ page }) {
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false))
   }, [submittedQuery, prescriptionClass, reloadKey])
+
+  function openMedicine(id) {
+    medicineDirectoryScrollY = window.scrollY
+    navigate(`/medicines/${id}`)
+  }
 
   async function loadMore() {
     if (loadingMore || pagination.page >= pagination.pages) return
@@ -267,7 +274,7 @@ function MedicineList({ page }) {
             </form>
             {searchOpen && query.trim().length >= 2 && <div className="search-suggestions directory-suggestions" role="listbox">
               <div className="suggestion-head"><span>LIVE MATCHES</span>{searching && <LoaderCircle className="spin" size={15} />}</div>
-              {!searching && suggestions.map((medicine) => <button key={medicine.id} type="button" className="suggestion-row" onClick={() => navigate(`/medicines/${medicine.id}`)}><span className={`suggestion-monogram ${medicine.color}`}>{medicine.image}</span><span><strong>{medicine.name}</strong><small>{[medicine.brand, medicine.strength, medicine.form].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} /></button>)}
+              {!searching && suggestions.map((medicine) => <button key={medicine.id} type="button" className="suggestion-row" onClick={() => openMedicine(medicine.id)}><span className={`suggestion-monogram ${medicine.color}`}>{medicine.image}</span><span><strong>{medicine.name}</strong><small>{[medicine.brand, medicine.strength, medicine.form].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} /></button>)}
               {!searching && !suggestions.length && <div className="suggestion-empty">No instant match. Search the full catalogue.</div>}
               <button type="button" className="suggestion-all" onClick={() => runSearch(query)}>See all results for “{query.trim()}” <ArrowRight size={15} /></button>
             </div>}
@@ -310,9 +317,6 @@ function MedicineDetail() {
   const [medicine, setMedicine] = useState(null)
   const [comparison, setComparison] = useState(null)
   const [error, setError] = useState('')
-  const [verification, setVerification] = useState(null)
-  const [verificationError, setVerificationError] = useState('')
-  const [verifying, setVerifying] = useState(false)
 
   useEffect(() => {
     const offersRequest = String(id).startsWith('catalog-')
@@ -326,17 +330,7 @@ function MedicineDetail() {
       .catch((requestError) => setError(requestError.message))
   }, [id])
 
-  async function checkRegistration() {
-    setVerifying(true)
-    setVerificationError('')
-    try {
-      setVerification(await intelligenceApi.verifyDrug(medicine.nafdacNumber, medicine.name))
-    } catch (requestError) {
-      setVerificationError(requestError.message)
-    } finally {
-      setVerifying(false)
-    }
-  }
+
 
   return <RequestState loading={!medicine && !error} error={error}>{medicine && <>
     <div className="medicine-detail-back"><button type="button" onClick={() => navigate(window.history.state?.idx > 0 ? -1 : '/medicines')}> <ArrowRight size={16} /> Back to medicines</button><span>Medicine details</span></div>
