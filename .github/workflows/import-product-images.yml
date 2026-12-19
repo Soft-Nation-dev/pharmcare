@@ -1,0 +1,42 @@
+name: Import supplied PharmCare product images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-product-images.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract uploaded image archive
+        run: |
+          test -f pharmcare-product-images-optimized.zip
+          unzip -oq pharmcare-product-images-optimized.zip -d .
+          test -d public/product-images
+          count=$(find public/product-images -maxdepth 1 -type f -name '*.webp' | wc -l)
+          echo "Found $count optimised product images"
+          test "$count" -ge 48
+          test -f public/product-images/image-manifest.json
+
+      - name: Commit image assets to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/product-images/
+          if git diff --cached --quiet; then
+            echo "Product images already match the uploaded archive."
+          else
+            git commit -m "assets: add optimised medicine catalogue product images"
+            git push origin main
+          fi
