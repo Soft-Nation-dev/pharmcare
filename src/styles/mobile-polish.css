@@ -1,109 +1,162 @@
-/* Mobile-first navigation and final responsive polish */
-.mobile-bottom-nav {
-  display: none;
+/* PharmCare comprehensive responsive pass: navigation, containment and map */
+:root { --mobile-safe-bottom: env(safe-area-inset-bottom, 0px); }
+html, body, #root { width: 100%; max-width: 100%; overflow-x: clip; }
+img, video, canvas, iframe, svg { max-width: 100%; }
+.page-content, .main-column, .app-shell, .page-transition { min-width: 0; }
+.page-content > *, .page-content section, .page-content article, .page-content aside { min-width: 0; }
+.page-content p, .page-content h1, .page-content h2, .page-content h3,
+.page-content a, .page-content button, .page-content label { overflow-wrap: anywhere; }
+.table-wrap, .comparison-table-wrap, .inventory-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.data-table { max-width: 100%; }
+.form-grid, .profile-layout, .pharmacy-detail-grid, .verification-content-grid,
+.review-grid, .admin-dashboard-grid, .home-lower-grid, .detail-top,
+.metrics-grid, .medicine-grid, .inventory-summary, .batch-metrics,
+.report-stats, .request-stats { min-width: 0; }
+.page-content input, .page-content select, .page-content textarea { max-width: 100%; min-width: 0; }
+.button { max-width: 100%; }
+.mobile-menu-backdrop { display: none; }
+
+@media (max-width: 940px) {
+  .app-shell:not(.public-shell) .sidebar { width: min(310px, 86vw); flex-basis: min(310px, 86vw); }
+  .app-shell:not(.public-shell) .main-column { margin-left: 0; }
+  .app-shell:not(.public-shell) .page-content { padding: 28px clamp(16px, 3vw, 28px); }
 }
 
 @media (max-width: 700px) {
+  html, body, #root { overflow-x: clip; }
   body { -webkit-tap-highlight-color: transparent; }
   .app-shell:not(.public-map-shell) .page-content {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    padding: 20px 14px calc(100px + var(--mobile-safe-bottom));
   }
   .app-shell:not(.public-map-shell) .app-footer {
-    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    padding: 12px 14px calc(14px + var(--mobile-safe-bottom));
   }
-  .mobile-bottom-nav {
-    position: fixed;
-    z-index: 30;
-    inset: auto 0 0;
-    min-height: 68px;
-    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    border-top: 1px solid rgba(35, 82, 60, .1);
-    background: rgba(255, 255, 251, .94);
-    box-shadow: 0 -10px 35px rgba(27, 61, 43, .08);
-    backdrop-filter: blur(18px) saturate(140%);
-  }
-  .mobile-bottom-nav a {
-    min-width: 0;
-    min-height: 52px;
-    padding: 5px 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    border-radius: 12px;
-    color: #829087;
-    font-size: 9px;
-    font-weight: 650;
-    line-height: 1.1;
-    text-align: center;
-    transition: color .18s ease, background .18s ease, transform .18s ease;
-  }
-  .mobile-bottom-nav a svg { width: 19px; height: 19px; stroke-width: 1.8; }
-  .mobile-bottom-nav a.active {
-    background: #eaf3eb;
-    color: #176b4e;
-  }
-  .mobile-bottom-nav a:active { transform: scale(.96); }
-  .mobile-bottom-nav a:focus-visible {
-    outline: 2px solid #37916d;
-    outline-offset: -2px;
-  }
-  .public-map-shell .mobile-bottom-nav { display: none; }
-  .public-header .public-menu-button { width: 42px; height: 42px; border-radius: 13px; }
-  .public-header .public-nav.open {
-    z-index: 42;
-    box-shadow: 0 22px 48px rgba(20, 54, 39, .16);
-  }
-  .sidebar.open { box-shadow: 18px 0 48px rgba(16, 43, 30, .18); }
-  .topbar .menu-button { width: 40px; height: 40px; border-radius: 12px; }
-  .topbar .breadcrumb { min-width: 0; flex: 1; margin-left: 7px; }
+  .sidebar { display: none !important; }
+  .public-header { min-height: 68px; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 9px 14px; }
+  .public-header-spacer { display: none; }
+  .public-brand { min-width: 0; }
+  .public-brand .brand-lockup, .public-brand > span:last-child { min-width: 0; }
+  .public-nav { display: none !important; }
+  .public-actions { min-width: 0; gap: 6px; }
+  .public-menu-button, .topbar .menu-button { display: grid !important; width: 42px; height: 42px; border: 1px solid rgba(27,82,58,.13); border-radius: 13px; background: rgba(255,255,255,.82); color: #15543f; }
+  .topbar { height: 58px; padding-inline: 13px; }
+  .topbar .breadcrumb { min-width: 0; flex: 1; margin-left: 5px; }
   .topbar .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .page-heading { flex-wrap: wrap; }
+  .topbar-tools { flex: 0 0 auto; }
+  .page-heading { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .page-heading h1 { max-width: 100%; font-size: clamp(23px, 6vw, 30px); overflow-wrap: anywhere; }
+  .page-heading p { max-width: 100%; }
   .page-heading > .heading-action { padding-top: 0; }
-  .table-wrap, .comparison-table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .heading-action .button { white-space: normal; }
+  .mobile-menu-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; justify-content: flex-end;
+    padding: 0; background: rgba(13, 34, 25, .42);
+    backdrop-filter: blur(5px);
+  }
+  .mobile-menu-drawer {
+    width: min(390px, 88vw); height: 100%; height: 100dvh;
+    display: flex; flex-direction: column; gap: 0;
+    padding: max(20px, env(safe-area-inset-top)) 20px calc(18px + var(--mobile-safe-bottom));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: #fbfaf3; border-left: 1px solid rgba(255,255,255,.8);
+    box-shadow: -24px 0 70px rgba(12,43,29,.2);
+    animation: mobile-drawer-in .24s cubic-bezier(.2,.75,.25,1) both;
+  }
+  @keyframes mobile-drawer-in { from { transform: translateX(24px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+  .mobile-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0 22px; border-bottom: 1px solid #e4e9df; }
+  .mobile-menu-head .brand-lockup { padding: 0; font-size: 20px; }
+  .mobile-menu-close { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #dfe7dc; border-radius: 13px; background: white; color: #245b45; }
+  .mobile-menu-account { display: flex; align-items: center; gap: 12px; margin: 20px 0 25px; padding: 15px; border: 1px solid #e3e9df; border-radius: 17px; background: linear-gradient(135deg,#f1f6eb,#fffdf7); }
+  .mobile-menu-account .avatar { width: 43px; height: 43px; font-size: 13px; }
+  .mobile-menu-account > span:last-child { min-width: 0; display: grid; gap: 4px; }
+  .mobile-menu-account strong { overflow: hidden; color: #203e31; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-menu-account small { color: #829087; font-size: 10px; }
+  .mobile-menu-label { margin: 0 0 10px 4px; color: #89958b; font-size: 9px; font-weight: 800; letter-spacing: 1.4px; }
+  .mobile-menu-links { display: grid; gap: 6px; }
+  .mobile-menu-links a { min-height: 54px; display: grid; grid-template-columns: 25px minmax(0,1fr) auto 16px; align-items: center; gap: 11px; padding: 0 13px; border: 1px solid transparent; border-radius: 13px; color: #53665b; font-size: 12px; font-weight: 650; text-decoration: none; }
+  .mobile-menu-links a.active { border-color: #dce8d9; background: #eaf2e5; color: #155c43; }
+  .mobile-menu-links a > svg:first-child { color: #4b8064; }
+  .mobile-menu-links a > svg:last-child { color: #9aa79d; }
+  .mobile-menu-links a small { min-width: 22px; padding: 3px 6px; border-radius: 99px; background: #dcebdd; color: #216746; text-align: center; }
+  .mobile-menu-foot { display: grid; gap: 13px; margin-top: auto; padding-top: 22px; }
+  .mobile-menu-foot button, .mobile-menu-foot a { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid #dce6dc; border-radius: 13px; background: white; color: #215b43; font-size: 12px; font-weight: 700; text-decoration: none; }
+  .mobile-menu-foot small { color: #98a198; font-size: 10px; text-align: center; }
+  .mobile-bottom-nav {
+    position: fixed; z-index: 40; inset: auto 0 0;
+    min-height: 68px; padding: 7px 8px calc(7px + var(--mobile-safe-bottom));
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px;
+    border-top: 1px solid rgba(35,82,60,.1); background: rgba(255,255,251,.96);
+    box-shadow: 0 -10px 35px rgba(27,61,43,.09); backdrop-filter: blur(18px) saturate(140%);
+  }
+  .mobile-bottom-nav a { min-width: 0; min-height: 52px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; color: #829087; font-size: 9px; font-weight: 650; line-height: 1.1; text-align: center; text-decoration: none; }
+  .mobile-bottom-nav a svg { width: 19px; height: 19px; }
+  .mobile-bottom-nav a.active { background: #eaf3eb; color: #176b4e; }
+  .public-map-shell .mobile-bottom-nav { display: none; }
+  .table-wrap, .comparison-table-wrap, .inventory-table-wrap { margin-inline: 0; border-radius: 12px; }
   .data-table { min-width: 620px; }
-  .settings-form, .info-panel, .verification-panel, .pharmacy-profile-hero { min-width: 0; }
-  .form-grid > label, .settings-form label { min-width: 0; }
-  .form-grid input, .form-grid select, .form-grid textarea { max-width: 100%; }
+  .form-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .profile-layout, .pharmacy-detail-grid, .verification-content-grid, .review-grid,
+  .admin-dashboard-grid, .home-lower-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .metrics-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .medicine-grid, .medicine-grid.compact { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .page-content .card, .page-content .panel, .page-content .info-panel,
+  .page-content .settings-form, .page-content .verification-panel { max-width: 100%; }
+  .settings-form { padding: 14px; }
+  .contact-row { align-items: flex-start; flex-wrap: wrap; gap: 7px; }
+  .contact-row b, .contact-row a { min-width: 0; overflow-wrap: anywhere; }
+  .pharmacy-profile-hero { align-items: flex-start; }
+  .pharmacy-profile-hero h1 { overflow-wrap: anywhere; }
+  .list-toolbar, .directory-toolbar { align-items: stretch; flex-direction: column; }
+  .table-search { width: 100%; max-width: 100%; }
+  .section-heading { min-width: 0; flex-wrap: wrap; }
   .button, .icon-button { touch-action: manipulation; }
-  .pharmacy-map-page { min-height: 100svh; height: 100svh; }
-  .map-search-panel { top: 76px; }
-  .map-results-panel {
-    bottom: max(12px, env(safe-area-inset-bottom));
-    height: min(34svh, 300px);
-    min-height: 205px;
+  .pharmacy-map-page, .public-map-shell, .public-map-shell .page-content { height: 100dvh; min-height: 100dvh; }
+  .map-search-panel { top: 76px; left: 10px; width: calc(100% - 20px); padding: 13px; border-radius: 17px; }
+  .map-search-panel h1 { margin: 4px 0 9px; font-size: 28px; }
+  .map-search-panel form { min-height: 52px; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 42px; gap: 5px; padding: 5px 6px 5px 10px; }
+  .map-search-panel form label + label { padding-left: 7px; }
+  .map-search-panel input { font-size: 11px; }
+  .map-search-submit { width: 40px; height: 40px; }
+  .map-location-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .map-location-controls label { white-space: nowrap; font-size: 9px; }
+  .map-results-panel { top: auto; right: 10px; bottom: 10px; left: 10px; width: auto; height: 28dvh; min-height: 174px; max-height: 230px; border-radius: 17px; }
+  .map-results-heading { padding: 10px 13px 8px; }
+  .map-results-heading strong { font-size: 18px; }
+  .map-result-list { padding: 5px; }
+  .map-result-card { min-height: 61px; grid-template-columns: 32px minmax(0,1fr) auto; gap: 8px; padding: 7px 8px; }
+  .map-result-number { width: 30px; height: 34px; border-radius: 9px; font-size: 15px; }
+  .map-result-card strong { font-size: 14px; }
+  .map-result-card small { font-size: 9px; }
+  .map-detail-card, .public-map-shell .map-detail-card {
+    display: block !important; right: 10px; bottom: calc(28dvh + 20px); left: 10px;
+    width: auto; padding: 10px 12px; border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(18,60,45,.22);
   }
-  .map-detail-card {
-    display: block;
-    right: 12px;
-    bottom: calc(min(34svh, 300px) + 20px);
-    left: 12px;
-    width: auto;
-    padding: 12px 14px;
-    border-radius: 17px;
-  }
-  .map-detail-top { gap: 9px; }
-  .map-detail-top .pharmacy-profile-mark { width: 36px; height: 38px; font-size: 13px; }
+  .map-detail-top { gap: 8px; }
+  .map-detail-top .pharmacy-profile-mark { width: 34px; height: 36px; font-size: 12px; }
+  .map-detail-top > div > span { font-size: 7px; }
   .map-detail-card h2 { font-size: 17px; }
-  .map-detail-card > p { margin: 8px 0 5px; font-size: 9px; }
+  .map-detail-card > p { margin: 6px 0 4px; font-size: 9px; }
   .map-phone { font-size: 9px; }
-  .map-detail-actions { margin-top: 9px; gap: 7px; }
-  .map-detail-actions .button { min-height: 34px; padding-inline: 9px; font-size: 9px; }
-  .map-live-badge { top: 78px; right: 13px; min-height: 29px; font-size: 7px; }
-  .map-toolbar { top: 54%; right: 13px; }
+  .map-detail-actions { margin-top: 8px; gap: 6px; }
+  .map-detail-actions .button { min-height: 34px; padding-inline: 8px; font-size: 9px; }
+  .map-toolbar { top: 55%; right: 12px; }
+  .map-live-badge { top: 73px; right: 12px; min-height: 27px; font-size: 7px; }
 }
+
 @media (max-width: 390px) {
-  .mobile-bottom-nav { padding-inline: 5px; }
+  .page-content { padding-inline: 11px !important; }
+  .mobile-menu-drawer { width: min(360px, 91vw); padding-inline: 16px; }
+  .mobile-bottom-nav { padding-inline: 4px; }
   .mobile-bottom-nav a { font-size: 8px; }
-  .map-search-panel { padding: 12px; }
-  .map-search-panel form { gap: 5px; }
-  .map-search-panel input { font-size: 10px; }
-  .map-detail-actions .button { gap: 5px; padding-inline: 7px; }
+  .metrics-grid { gap: 7px; }
+  .metric-card { padding: 10px; }
+  .map-search-panel { top: 72px; }
+  .map-search-panel h1 { font-size: 25px; }
+  .map-detail-actions .button { gap: 4px; padding-inline: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mobile-menu-drawer { animation: none; }
   .mobile-bottom-nav a { transition: none; }
 }
