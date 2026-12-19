@@ -12,7 +12,8 @@
     "nafdacNumber": "04-0694",
     "cataloguePrice": 650,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/001-brustan-n-1.jpg"
   },
   {
     "catalogueId": "catalog-002",
@@ -27,7 +28,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 700,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/002-ibukris-1.jpg"
   },
   {
     "catalogueId": "catalog-003",
@@ -42,7 +44,8 @@
     "nafdacNumber": "A4-5985",
     "cataloguePrice": null,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/003-nurofen-1.jpg"
   },
   {
     "catalogueId": "catalog-004",
@@ -57,7 +60,8 @@
     "nafdacNumber": "04-0025",
     "cataloguePrice": 3000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/004-cataflam-1.jpg"
   },
   {
     "catalogueId": "catalog-005",
@@ -72,7 +76,8 @@
     "nafdacNumber": "A4-7114",
     "cataloguePrice": 300,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/005-curefenac-1.jpg"
   },
   {
     "catalogueId": "catalog-006",
@@ -87,7 +92,8 @@
     "nafdacNumber": "04-7290",
     "cataloguePrice": 300,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-007",
@@ -102,7 +108,8 @@
     "nafdacNumber": "04-9927",
     "cataloguePrice": 3700,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/007-lonart-ds-1.jpg"
   },
   {
     "catalogueId": "catalog-008",
@@ -117,7 +124,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 2400,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/008-amatem-softgel-1.jpg"
   },
   {
     "catalogueId": "catalog-009",
@@ -132,7 +140,8 @@
     "nafdacNumber": "B4-0953",
     "cataloguePrice": 1200,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-010",
@@ -147,7 +156,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1600,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/010-camosunate-junior-1.jpg"
   },
   {
     "catalogueId": "catalog-011",
@@ -162,7 +172,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1600,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/011-camosunate-paediatric-1.png"
   },
   {
     "catalogueId": "catalog-012",
@@ -177,7 +188,8 @@
     "nafdacNumber": "04-0723",
     "cataloguePrice": 3700,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/012-ciprotab-1.jpg"
   },
   {
     "catalogueId": "catalog-013",
@@ -192,7 +204,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1300,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-014",
@@ -207,7 +220,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 2600,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/014-amoxyl-1.jpg"
   },
   {
     "catalogueId": "catalog-015",
@@ -222,7 +236,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 120000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/015-zithromax-1.jpg"
   },
   {
     "catalogueId": "catalog-016",
@@ -237,7 +252,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 150,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/016-metrone-1.jpg"
   },
   {
     "catalogueId": "catalog-017",
@@ -252,7 +268,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 700,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/017-flagyl-1.jpg"
   },
   {
     "catalogueId": "catalog-018",
@@ -267,7 +284,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 10500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-019",
@@ -282,7 +300,8 @@
     "nafdacNumber": "04-8655",
     "cataloguePrice": 14000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/019-augmentin-1.jpg"
   },
   {
     "catalogueId": "catalog-020",
@@ -297,7 +316,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 7500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/020-flemming-1.jpg"
   },
   {
     "catalogueId": "catalog-021",
@@ -312,7 +332,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 2800,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/021-flucamed-1.jpg"
   },
   {
     "catalogueId": "catalog-022",
@@ -327,7 +348,8 @@
     "nafdacNumber": "04-4464",
     "cataloguePrice": 16500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/022-virest-1.jpg"
   },
   {
     "catalogueId": "catalog-023",
@@ -342,7 +364,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 15000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-024",
@@ -357,7 +380,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 30000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/024-norvasc-1.jpg"
   },
   {
     "catalogueId": "catalog-025",
@@ -372,7 +396,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 800,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-026",
@@ -387,7 +412,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/026-pocco-1.jpg"
   },
   {
     "catalogueId": "catalog-027",
@@ -402,7 +428,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 4500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/027-angizaar-1.jpg"
   },
   {
     "catalogueId": "catalog-028",
@@ -417,7 +444,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 13500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/028-nifecard-xl-1.jpg"
   },
   {
     "catalogueId": "catalog-029",
@@ -432,7 +460,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/029-panfor-1.jpg"
   },
   {
     "catalogueId": "catalog-030",
@@ -447,7 +476,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1800,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/030-panfor-sr-1.jpg"
   },
   {
     "catalogueId": "catalog-031",
@@ -462,7 +492,8 @@
     "nafdacNumber": "A4-9438",
     "cataloguePrice": 1800,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-032",
@@ -477,7 +508,8 @@
     "nafdacNumber": "A4-9438",
     "cataloguePrice": 2000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-033",
@@ -492,7 +524,8 @@
     "nafdacNumber": "A4-6223",
     "cataloguePrice": 3000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/033-getryl-1.jpg"
   },
   {
     "catalogueId": "catalog-034",
@@ -507,7 +540,8 @@
     "nafdacNumber": "A4-8747",
     "cataloguePrice": 3000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/034-getryl-1.jpg"
   },
   {
     "catalogueId": "catalog-035",
@@ -522,7 +556,8 @@
     "nafdacNumber": "B4-0344",
     "cataloguePrice": 22500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/035-treviamet-1.jpg"
   },
   {
     "catalogueId": "catalog-036",
@@ -537,7 +572,8 @@
     "nafdacNumber": "A4-9554",
     "cataloguePrice": 1400,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/036-getzome-1.png"
   },
   {
     "catalogueId": "catalog-037",
@@ -552,7 +588,8 @@
     "nafdacNumber": "04-3823",
     "cataloguePrice": 1400,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-038",
@@ -567,7 +604,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 10000,
     "prescriptionStatus": "OTC/ POM depends on presentation",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/038-imodium-1.jpg"
   },
   {
     "catalogueId": "catalog-039",
@@ -582,7 +620,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 800,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-040",
@@ -597,7 +636,8 @@
     "nafdacNumber": "04-2185",
     "cataloguePrice": 1250,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/040-gestid-tablets-1.jpg"
   },
   {
     "catalogueId": "catalog-041",
@@ -612,7 +652,8 @@
     "nafdacNumber": "A4-7058",
     "cataloguePrice": 9500,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/041-gaviscon-liquid-1.jpg"
   },
   {
     "catalogueId": "catalog-042",
@@ -627,7 +668,8 @@
     "nafdacNumber": "A4-9366",
     "cataloguePrice": 11000,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/042-gaviscon-double-action-1.jpg"
   },
   {
     "catalogueId": "catalog-043",
@@ -642,7 +684,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 7000,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/043-dulcolax-1.jpg"
   },
   {
     "catalogueId": "catalog-044",
@@ -657,7 +700,8 @@
     "nafdacNumber": "04-0373",
     "cataloguePrice": null,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-045",
@@ -672,7 +716,8 @@
     "nafdacNumber": "",
     "cataloguePrice": null,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-046",
@@ -687,7 +732,8 @@
     "nafdacNumber": "04-0519",
     "cataloguePrice": 6000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/046-ventolin-inhaler-1.jpg"
   },
   {
     "catalogueId": "catalog-047",
@@ -702,7 +748,8 @@
     "nafdacNumber": "04-8112",
     "cataloguePrice": 3500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/047-aeroline-inhaler-1.jpg"
   },
   {
     "catalogueId": "catalog-048",
@@ -717,7 +764,8 @@
     "nafdacNumber": "04-6850",
     "cataloguePrice": 48000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/048-seretide-evohaler-1.jpg"
   },
   {
     "catalogueId": "catalog-049",
@@ -732,7 +780,8 @@
     "nafdacNumber": "B4-9410",
     "cataloguePrice": 9500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-050",
@@ -747,7 +796,8 @@
     "nafdacNumber": "",
     "cataloguePrice": null,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-051",
@@ -762,7 +812,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 5000,
     "prescriptionStatus": "OTC",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/051-calgovit-1.jpg"
   },
   {
     "catalogueId": "catalog-052",
@@ -777,7 +828,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 2000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-053",
@@ -792,7 +844,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 23000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-054",
@@ -807,7 +860,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 23000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/054-wellwoman-original-1.jpg"
   },
   {
     "catalogueId": "catalog-055",
@@ -822,7 +876,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 2000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-056",
@@ -837,7 +892,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 5000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/056-astymin-1.jpg"
   },
   {
     "catalogueId": "catalog-057",
@@ -852,7 +908,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 5000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/057-astyfer-1.jpg"
   },
   {
     "catalogueId": "catalog-058",
@@ -867,7 +924,8 @@
     "nafdacNumber": "04-1379",
     "cataloguePrice": 15000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-059",
@@ -882,7 +940,8 @@
     "nafdacNumber": "04-5063",
     "cataloguePrice": 5000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/059-primolut-n-1.jpg"
   },
   {
     "catalogueId": "catalog-060",
@@ -897,7 +956,8 @@
     "nafdacNumber": "04-4969",
     "cataloguePrice": 12000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-061",
@@ -912,7 +972,8 @@
     "nafdacNumber": "B4-6116",
     "cataloguePrice": 1000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/061-neoskin-cream-1.png"
   },
   {
     "catalogueId": "catalog-062",
@@ -927,7 +988,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1000,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-063",
@@ -942,7 +1004,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 7000,
     "prescriptionStatus": "",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-064",
@@ -957,7 +1020,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 1000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/064-vasoprin-1.jpg"
   },
   {
     "catalogueId": "catalog-065",
@@ -972,7 +1036,8 @@
     "nafdacNumber": "A4-1452",
     "cataloguePrice": 2500,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-066",
@@ -987,7 +1052,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 7000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/066-norflex-1.jpg"
   },
   {
     "catalogueId": "catalog-067",
@@ -1002,7 +1068,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 450,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/067-tetanus-vaccine-1.jpg"
   },
   {
     "catalogueId": "catalog-068",
@@ -1017,7 +1084,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 9000,
     "prescriptionStatus": "POM",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/068-lantus-solostar-1.png"
   },
   {
     "catalogueId": "catalog-069",
@@ -1032,7 +1100,8 @@
     "nafdacNumber": "",
     "cataloguePrice": null,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-070",
@@ -1047,7 +1116,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 2000,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/070-moko-spirit-1.jpg"
   },
   {
     "catalogueId": "catalog-071",
@@ -1062,7 +1132,8 @@
     "nafdacNumber": "A11-100808",
     "cataloguePrice": 1500,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   },
   {
     "catalogueId": "catalog-072",
@@ -1077,7 +1148,8 @@
     "nafdacNumber": "",
     "cataloguePrice": 200,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": "/product-images/072-emzor-paracetamol-1.jpg"
   },
   {
     "catalogueId": "catalog-073",
@@ -1092,6 +1164,7 @@
     "nafdacNumber": "",
     "cataloguePrice": 500,
     "prescriptionStatus": "otc",
-    "source": "PharmCare Medication Catalogue"
+    "source": "PharmCare Medication Catalogue",
+    "imagePath": null
   }
 ]
