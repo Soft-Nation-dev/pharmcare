@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Bell, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Pill, Search, Settings, Shield, Users, X } from 'lucide-react'
+import { Activity, Bell, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Search, Settings, Shield, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { initialsFor } from '../utils/format.js'
 
@@ -102,7 +102,7 @@ export default function PortalLayout() {
       <span key={pathname} className="route-progress" aria-hidden="true" />
       {role !== 'customer' && <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
-          <span className="brand-symbol"><Pill size={19} strokeWidth={2.2} /></span>
+          <span className="brand-symbol"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
           <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
         </Link>
         <div className="workspace-switcher">
@@ -152,7 +152,7 @@ export default function PortalLayout() {
         <aside id="pharmcare-mobile-menu" className="mobile-menu-drawer" aria-label="Mobile navigation" onClick={(event) => event.stopPropagation()}>
           <div className="mobile-menu-head">
             <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
-              <span className="brand-symbol"><Pill size={19} /></span>
+              <span className="brand-symbol"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
               <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
             </Link>
             <button className="mobile-menu-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={20} /></button>
@@ -177,22 +177,7 @@ export default function PortalLayout() {
           </div>
         </aside>
       </div>}
-      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
-        {(role === 'customer'
-          ? [
-              { label: 'Home', path: '/', icon: LayoutDashboard },
-              { label: 'Medicines', path: '/medicines', icon: Search },
-              { label: 'Pharmacies', path: '/pharmacies', icon: MapPin },
-              { label: user ? 'Profile' : 'Sign in', path: user ? '/profile' : '/login', icon: user ? Settings : Shield },
-            ]
-          : navigation[role].slice(0, 4)
-        ).map(({ label, path, icon: Icon }) => (
-          <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>
-            <Icon aria-hidden="true" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
-      </nav>
+
     </div>
   )
 }

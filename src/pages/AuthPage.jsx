@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, Pill, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, ShieldCheck } from 'lucide-react'
 import { authApi } from '../services/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -127,7 +127,7 @@ export default function AuthPage({ page }) {
     return (
       <main className="welcome-screen">
         <div className="welcome-photo" />
-        <div className="welcome-brand"><span className="brand-symbol"><Pill size={19} /></span><strong>pharm<span>care</span></strong></div>
+        <Link className="welcome-brand" to="/" aria-label="PharmCare home"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /><strong>pharm<span>care</span></strong></Link>
         <div className="welcome-content">
           <span className="welcome-kicker"><HeartPulse size={15} /> NIGERIAN CARE, MADE EASIER</span>
           <h1>{isSplash ? <>Better access.<br /><em>Healthier days.</em></> : <>Your health journey,<br /><em>all in one place.</em></>}</h1>
@@ -183,7 +183,7 @@ export default function AuthPage({ page }) {
   return (
     <main className={isPharmacyAuth ? 'auth-screen pharmacy-auth-screen' : 'auth-screen'}>
       <section className="auth-brand-panel">
-        <Link className="brand-lockup light" to="/"><span className="brand-symbol"><Pill size={19} /></span><span>pharm<span>care</span><small>CARE, CLOSER</small></span></Link>
+        <Link className="brand-lockup light" to="/"><span className="brand-symbol"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span><span>pharm<span>care</span><small>CARE, CLOSER</small></span></Link>
         <div className="auth-panel-copy"><span className="welcome-kicker"><ShieldCheck size={15} /> TRUSTED CARE, NEARBY</span><h2>Better access to care across Nigeria.</h2><p>Find medicine and verified pharmacy information in one place.</p></div>
         <div className="auth-panel-caption">Closer to the care you need <span>PHARMCARE / 2026</span></div>
       </section>
