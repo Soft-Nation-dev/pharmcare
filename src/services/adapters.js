@@ -4,13 +4,13 @@ const tones = ['mint', 'blue', 'peach', 'yellow', 'lilac', 'coral']
 const toneFor = (value = '') => tones[[...String(value)].reduce((sum, character) => sum + character.charCodeAt(0), 0) % tones.length]
 
 export const toMedicine = (product = {}) => ({
-  id: product._id || product.id,
+  id: product._id || product.id || product.catalogueId,
   name: product.genericName || product.name || 'Unnamed medicine',
   brand: product.brandName || product.brand || 'Generic',
   strength: product.strength || '',
   form: titleCase(product.dosageForm || product.form || ''),
-  category: titleCase(product.prescriptionClass || product.category || ''),
-  price: product.lowestPrice ?? product.price ?? null,
+  category: titleCase(product.category || product.therapeuticCategory || product.prescriptionClass || ''),
+  price: product.lowestPrice ?? product.price ?? product.cataloguePrice ?? null,
   highestPrice: product.highestPrice ?? null,
   stock: product.pharmacyCount ?? product.availableQuantity ?? 0,
   manufacturer: product.manufacturer || '',
