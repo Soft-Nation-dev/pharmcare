@@ -20,7 +20,7 @@ const navigation = {
   ],
   admin: [
     { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
-    { label: 'Registration requests', path: '/admin/requests', icon: ClipboardList, badge: '3' },
+    { label: 'Registration requests', path: '/admin/requests', icon: ClipboardList },
     { label: 'Pharmacy listings', path: '/admin/pharmacies', icon: Building2 },
     { label: 'User accounts', path: '/admin/users', icon: Users },
     { label: 'Complaints & reports', path: '/admin/reports', icon: Flag },
