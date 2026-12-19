@@ -457,3 +457,44 @@
     margin: 0 !important;
   }
 }
+
+
+/* Edge-to-edge public heroes: no outer gutter on the top or side edges. */
+@media (max-width: 700px) {
+  .public-home-shell .page-content,
+  .public-search-shell .page-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 0 48px !important;
+  }
+
+  .public-home-shell .customer-hero,
+  .public-search-shell .directory-hero-panel {
+    position: relative !important;
+    left: 50% !important;
+    width: 100vw !important;
+    max-width: none !important;
+    margin: 0 0 0 -50vw !important;
+    border-radius: 0 0 22px 22px !important;
+  }
+
+  .public-home-shell .customer-hero {
+    margin-top: 0 !important;
+  }
+
+  .public-search-shell .medicine-directory-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    gap: 14px !important;
+  }
+}
+
+/* Small, honest source note for the populated pharmacy directory. */
+.map-directory-note {
+  margin: 12px 0 0;
+  color: #78877f;
+  font-size: 10px;
+  line-height: 1.5;
+}
