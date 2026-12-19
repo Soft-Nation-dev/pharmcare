@@ -7,6 +7,8 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { formatNaira, titleCase } from '../../utils/format.js'
 import { CheckItem, EmptyState, MedicineTile, PageHeading, PharmacyMark, SectionHeading, StatusPill, VerifiedMark } from '../../components/UI.jsx'
 
+const medicineDirectoryCache = new Map()
+
 function RequestState({ loading, error, empty, children }) {
   if (loading) return <div className="pharmcare-loader" role="status"><span className="loader-orbit"><i /><i /><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span><strong>Connecting to PharmCare</strong><small>Checking live local information…</small><span className="loader-line" /></div>
   if (error) return <EmptyState title="We could not load this information">{error}</EmptyState>
@@ -130,7 +132,7 @@ function HomePage() {
       </section>
       <section className="home-section medicine-edit">
         <div className="home-section-heading"><div><span>THE MEDICINE SHELF</span><h2>Start with what you need.</h2></div><Link className="editorial-link" to="/medicines">Browse all medicines <ArrowUpRight size={17} /></Link></div>
-        <p className="catalogue-disclaimer">Catalogue reference prices only. Confirm current prices and stock with a participating pharmacy before travelling.</p>
+        
         {error
           ? <div className="home-catalogue-status" role="alert"><span><WifiOff size={21} /></span><div><strong>The medicine shelf is taking a moment.</strong><small>{error}</small></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>
           : <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>}
@@ -153,6 +155,8 @@ function MedicineList({ page }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 })
+  const [loadingMore, setLoadingMore] = useState(false)
   const [suggestions, setSuggestions] = useState([])
   const [searching, setSearching] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -161,15 +165,47 @@ function MedicineList({ page }) {
   useEffect(() => setQuery(submittedQuery), [submittedQuery])
 
   useEffect(() => {
+    const cacheKey = `${submittedQuery.trim().toLowerCase()}|${prescriptionClass}`
+    const cached = medicineDirectoryCache.get(cacheKey)
+    if (cached && !reloadKey) {
+      setItems(cached.items)
+      setPagination(cached.pagination)
+      setLoading(false)
+      setError('')
+      return
+    }
     setLoading(true)
     setError('')
-    const request = submittedQuery.trim().length >= 2
-      ? catalogueApi.search({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, includeUnavailable: true, limit: 100 })
-      : catalogueApi.list({ prescriptionClass: prescriptionClass || undefined, limit: 100 })
-    request.then((result) => setItems(result.items.map(toMedicine)))
+    catalogueApi.list({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, page: 1, limit: 8 })
+      .then((result) => {
+        const nextItems = result.items.map(toMedicine)
+        const nextPagination = result.pagination || { page: 1, pages: 1, total: nextItems.length }
+        setItems(nextItems)
+        setPagination(nextPagination)
+        medicineDirectoryCache.set(cacheKey, { items: nextItems, pagination: nextPagination })
+      })
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false))
   }, [submittedQuery, prescriptionClass, reloadKey])
+
+  async function loadMore() {
+    if (loadingMore || pagination.page >= pagination.pages) return
+    const nextPage = pagination.page + 1
+    const cacheKey = `${submittedQuery.trim().toLowerCase()}|${prescriptionClass}`
+    setLoadingMore(true)
+    try {
+      const result = await catalogueApi.list({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, page: nextPage, limit: 8 })
+      const nextItems = [...items, ...result.items.map(toMedicine)]
+      const nextPagination = result.pagination || { page: nextPage, pages: nextPage, total: nextItems.length }
+      setItems(nextItems)
+      setPagination(nextPagination)
+      medicineDirectoryCache.set(cacheKey, { items: nextItems, pagination: nextPagination })
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   useEffect(() => {
     const term = deferredQuery.trim()
@@ -217,7 +253,7 @@ function MedicineList({ page }) {
   }
 
   const resultHeading = submittedQuery ? `Matches for “${submittedQuery}”` : 'Browse the medicine shelf'
-  const resultSummary = loading ? 'Checking the live catalogue…' : error ? 'Catalogue status' : `${items.length} ${items.length === 1 ? 'medicine' : 'medicines'} found`
+  const resultSummary = loading ? 'Preparing the medicine shelf…' : error ? 'Catalogue status' : `${pagination.total} ${pagination.total === 1 ? 'medicine' : 'medicines'} found`
 
   return (
     <div className="medicine-directory-page">
@@ -248,7 +284,6 @@ function MedicineList({ page }) {
           <div><h2>{resultHeading}</h2></div>
           <span className="results-count"><SlidersHorizontal size={16} /> {resultSummary}</span>
         </div>
-        <p className="catalogue-disclaimer">Catalogue reference only. Prices are supplied figures, not confirmed live pharmacy prices or stock availability. Confirm current price, product details and availability with a participating pharmacy.</p>
         <div className="directory-toolbar">
           <div className="filter-tabs" aria-label="Filter medicines by class">
             <button type="button" className={!prescriptionClass ? 'selected' : ''} onClick={() => updateSearch(submittedQuery, '')}>All medicines</button>
@@ -260,7 +295,10 @@ function MedicineList({ page }) {
         {loading && <div className="directory-skeleton-grid" aria-label="Loading medicines">{Array.from({ length: 6 }, (_, index) => <div className="directory-skeleton-card" key={index}><span /><i /><i /></div>)}</div>}
         {!loading && error && <div className="directory-status-card" role="alert"><span><WifiOff size={24} /></span><div><strong>The live catalogue is temporarily unavailable.</strong><p>{error}</p></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>}
         {!loading && !error && !items.length && <div className="directory-status-card"><span><Search size={24} /></span><div><strong>No medicine matched that search.</strong><p>Try a generic name, brand name or a shorter strength.</p></div><button type="button" onClick={() => { setQuery(''); updateSearch('', '') }}>Browse all</button></div>}
-        {!loading && !error && !!items.length && <div className="medicine-grid directory-medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>}
+        {!loading && !error && !!items.length && <>
+          <div className="medicine-grid directory-medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>
+          {pagination.page < pagination.pages && <div className="catalogue-load-more"><span>Showing {items.length} of {pagination.total}</span><button type="button" className="button secondary" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <><LoaderCircle className="spin" size={16} /> Loading medicines</> : <>Load more medicines <ArrowRight size={16} /></>}</button></div>}
+        </>}
       </section>
     </div>
   )
@@ -277,7 +315,10 @@ function MedicineDetail() {
   const [verifying, setVerifying] = useState(false)
 
   useEffect(() => {
-    Promise.all([catalogueApi.get(id), discoveryApi.compare(id, { limit: 10 }).catch(() => ({ items: [], summary: { pharmacyCount: 0 } }))])
+    const offersRequest = String(id).startsWith('catalog-')
+      ? Promise.resolve({ items: [], summary: { pharmacyCount: 0 } })
+      : discoveryApi.compare(id, { limit: 10 }).catch(() => ({ items: [], summary: { pharmacyCount: 0 } }))
+    Promise.all([catalogueApi.get(id), offersRequest])
       .then(([product, offers]) => {
         setMedicine(toMedicine(product))
         setComparison(offers)
@@ -298,9 +339,27 @@ function MedicineDetail() {
   }
 
   return <RequestState loading={!medicine && !error} error={error}>{medicine && <>
-    <div className="back-row"><Link to="/medicines">← Back to medicines</Link><span>Medicine details</span></div>
-    <section className="detail-top"><div className={`detail-art medicine-art ${medicine.color}`}>{medicine.imageUrl && <img src={medicine.imageUrl} alt={`${medicine.brand} ${medicine.strength} pack`} onError={(event) => { event.currentTarget.parentElement.classList.add("image-failed") }} />}<span className="medicine-art-fallback">{medicine.image}</span><i /></div><div className="detail-copy"><div className="eyebrow">{medicine.category.toUpperCase()}</div><h1>{medicine.name}</h1><div className="detail-subtitle">{medicine.brand} <i /> {medicine.strength} <i /> {medicine.form}</div><p>{medicine.manufacturer && `Manufactured by ${medicine.manufacturer}.`} {medicine.nafdacNumber && `NAFDAC number: ${medicine.nafdacNumber}.`}</p><div className="detail-meta"><span><PackageCheck size={16} /> {comparison?.summary.pharmacyCount || 0} pharmacy listings</span><span><ShieldCheck size={16} /> {medicine.category}</span></div>{medicine.id?.startsWith("catalog-") ? <button className="button primary" onClick={() => navigate("/pharmacies")}>Find a pharmacy <ArrowRight size={16} /></button> : <button className="button primary" onClick={() => navigate(`/price-comparison?medicine=${medicine.id}`)}>Compare prices <ArrowRight size={16} /></button>}</div><aside className="safety-note"><ShieldCheck size={18} /><strong>Safety information</strong><p>Follow the product label, prescription requirements and advice from a qualified health professional.</p>{medicine.nafdacNumber && <button className="button secondary small-button" disabled={verifying} onClick={checkRegistration}>{verifying ? 'Checking...' : 'Check catalog snapshot'}</button>}{verification && <p><b>{titleCase(verification.decision)}</b>: {verification.reasons?.join('; ') || 'Registration matched the bundled snapshot.'}</p>}{verificationError && <p>{verificationError}</p>}</aside></section>
-    <section className="dashboard-section"><SectionHeading title="Available at verified pharmacies" /><div className="offer-list">{comparison?.items.map((offer) => { const pharmacy = toPharmacy({ ...offer.pharmacy, distanceKm: offer.distanceKm }); return <div key={offer.listingId} className="offer-row"><PharmacyMark pharmacy={pharmacy} size="small" /><div><Link to={`/pharmacies/${pharmacy.id}`}><strong>{pharmacy.name}</strong></Link><small>{pharmacy.distance} · {titleCase(offer.stockStatus)}</small></div><strong>{formatNaira(offer.price)}</strong><Link to={`/pharmacies/${pharmacy.id}`} className="button secondary small-button">Details</Link></div> })}</div></section>
+    <div className="medicine-detail-back"><button type="button" onClick={() => navigate(window.history.state?.idx > 0 ? -1 : '/medicines')}> <ArrowRight size={16} /> Back to medicines</button><span>Medicine details</span></div>
+    <section className="medicine-detail-card">
+      <div className="medicine-detail-photo">
+        {medicine.imageUrl && <img src={medicine.imageUrl} alt={`${medicine.brand} ${medicine.strength} pack`} />}
+        <span>{medicine.category}</span>
+      </div>
+      <div className="medicine-detail-content">
+        <div className="eyebrow">PHARMCARE MEDICINE CATALOGUE</div>
+        <h1>{medicine.brand}</h1>
+        <p className="medicine-detail-generic">{medicine.name} · {medicine.strength}</p>
+        <div className="medicine-detail-price"><small>Catalogue price</small><strong>{formatNaira(medicine.price)}</strong></div>
+        <div className="medicine-detail-facts">
+          <div><small>Dosage form</small><strong>{medicine.form || 'Not specified'}</strong></div>
+          <div><small>Manufacturer</small><strong>{medicine.manufacturer || 'Not listed'}</strong></div>
+          {medicine.nafdacNumber && <div><small>NAFDAC number</small><strong>{medicine.nafdacNumber}</strong></div>}
+        </div>
+        <button className="button primary medicine-detail-cta" onClick={() => navigate('/pharmacies')}>Find a nearby pharmacy <ArrowRight size={17} /></button>
+        <p className="medicine-detail-footnote">Catalogue reference price. Confirm current price and availability directly with the pharmacy.</p>
+      </div>
+    </section>
+    {!!comparison?.items?.length && <section className="dashboard-section"><SectionHeading title="Available at verified pharmacies" /><div className="offer-list">{comparison.items.map((offer) => { const pharmacy = toPharmacy({ ...offer.pharmacy, distanceKm: offer.distanceKm }); return <div key={offer.listingId} className="offer-row"><PharmacyMark pharmacy={pharmacy} size="small" /><div><Link to={`/pharmacies/${pharmacy.id}`}><strong>{pharmacy.name}</strong></Link><small>{pharmacy.distance} · {titleCase(offer.stockStatus)}</small></div><strong>{formatNaira(offer.price)}</strong><Link to={`/pharmacies/${pharmacy.id}`} className="button secondary small-button">Details</Link></div> })}</div></section>}
   </>}</RequestState>
 }
 
