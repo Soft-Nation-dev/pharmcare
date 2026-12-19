@@ -176,18 +176,21 @@ function MedicineList({ page }) {
       window.requestAnimationFrame(() => window.scrollTo(0, medicineDirectoryScrollY))
       return
     }
+    let active = true
     setLoading(true)
     setError('')
     catalogueApi.list({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, page: 1, limit: 8 })
       .then((result) => {
+        if (!active) return
         const nextItems = result.items.map(toMedicine)
         const nextPagination = result.pagination || { page: 1, pages: 1, total: nextItems.length }
         setItems(nextItems)
         setPagination(nextPagination)
         medicineDirectoryCache.set(cacheKey, { items: nextItems, pagination: nextPagination })
       })
-      .catch((requestError) => setError(requestError.message))
-      .finally(() => setLoading(false))
+      .catch((requestError) => { if (active) { setItems([]); setError(requestError.message) } })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [submittedQuery, prescriptionClass, reloadKey])
 
   function openMedicine(id) {
@@ -249,14 +252,19 @@ function MedicineList({ page }) {
 
   function submit(event) {
     event.preventDefault()
+    const term = query.trim()
     setSearchOpen(false)
-    updateSearch(query.trim())
+    updateSearch(term)
+    window.requestAnimationFrame(() => document.querySelector('.directory-results-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
   function runSearch(term) {
-    setQuery(term)
+    const nextTerm = term.trim()
+    setQuery(nextTerm)
+    setSuggestions([])
     setSearchOpen(false)
-    updateSearch(term.trim())
+    updateSearch(nextTerm)
+    window.requestAnimationFrame(() => document.querySelector('.directory-results-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
   const resultHeading = submittedQuery ? `Matches for “${submittedQuery}”` : 'Browse the medicine shelf'
@@ -274,7 +282,7 @@ function MedicineList({ page }) {
             </form>
             {searchOpen && query.trim().length >= 2 && <div className="search-suggestions directory-suggestions" role="listbox">
               <div className="suggestion-head"><span>LIVE MATCHES</span>{searching && <LoaderCircle className="spin" size={15} />}</div>
-              {!searching && suggestions.map((medicine) => <button key={medicine.id} type="button" className="suggestion-row" onClick={() => openMedicine(medicine.id)}><span className={`suggestion-monogram ${medicine.color}`}>{medicine.image}</span><span><strong>{medicine.name}</strong><small>{[medicine.brand, medicine.strength, medicine.form].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} /></button>)}
+              {!searching && suggestions.map((medicine) => <button key={medicine.id} type="button" className="suggestion-row" onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(medicine.name)}><span className={`suggestion-monogram ${medicine.color}`}>{medicine.image}</span><span><strong>{medicine.name}</strong><small>{[medicine.brand, medicine.strength, medicine.form].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} /></button>)}
               {!searching && !suggestions.length && <div className="suggestion-empty">No instant match. Search the full catalogue.</div>}
               <button type="button" className="suggestion-all" onClick={() => runSearch(query)}>See all results for “{query.trim()}” <ArrowRight size={15} /></button>
             </div>}
@@ -296,12 +304,12 @@ function MedicineList({ page }) {
             <button type="button" className={!prescriptionClass ? 'selected' : ''} onClick={() => updateSearch(submittedQuery, '')}>All medicines</button>
             {['otc', 'pharmacy_only', 'prescription_only'].map((value) => <button type="button" key={value} className={prescriptionClass === value ? 'selected' : ''} onClick={() => updateSearch(submittedQuery, value)}>{titleCase(value)}</button>)}
           </div>
-          {(submittedQuery || prescriptionClass) && <button type="button" className="directory-clear" onClick={() => { setQuery(''); updateSearch('', '') }}>Clear filters</button>}
+          {(submittedQuery || prescriptionClass) && <button type="button" className="directory-clear" onClick={() => { setQuery(''); setSuggestions([]); setSearchOpen(false); updateSearch('', '') }}>Clear filters</button>}
         </div>
 
         {loading && <div className="directory-skeleton-grid" aria-label="Loading medicines">{Array.from({ length: 6 }, (_, index) => <div className="directory-skeleton-card" key={index}><span /><i /><i /></div>)}</div>}
         {!loading && error && <div className="directory-status-card" role="alert"><span><WifiOff size={24} /></span><div><strong>The live catalogue is temporarily unavailable.</strong><p>{error}</p></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>}
-        {!loading && !error && !items.length && <div className="directory-status-card"><span><Search size={24} /></span><div><strong>No medicine matched that search.</strong><p>Try a generic name, brand name or a shorter strength.</p></div><button type="button" onClick={() => { setQuery(''); updateSearch('', '') }}>Browse all</button></div>}
+        {!loading && !error && !items.length && <div className="directory-status-card"><span><Search size={24} /></span><div><strong>No medicine matched that search.</strong><p>Try a generic name, brand name or a shorter strength.</p></div><button type="button" onClick={() => { setQuery(''); setSuggestions([]); setSearchOpen(false); updateSearch('', '') }}>Browse all</button></div>}
         {!loading && !error && !!items.length && <>
           <div className="medicine-grid directory-medicine-grid">{items.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => openMedicine(medicine.id)} />)}</div>
           {pagination.page < pagination.pages && <div className="catalogue-load-more"><span>Showing {items.length} of {pagination.total}</span><button type="button" className="button secondary" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <><LoaderCircle className="spin" size={16} /> Loading medicines</> : <>Load more medicines <ArrowRight size={16} /></>}</button></div>}
