@@ -8,6 +8,7 @@ import { portalRoutes } from './routes/portalRoutes.js'
 import './styles/app.css'
 import './styles/revival.css'
 import './styles/mobile-polish.css'
+import './styles/catalogue-mobile.css'
 import { useAuth } from './context/AuthContext.jsx'
 
 const pages = { customer: CustomerPages, pharmacy: PharmacyPages, admin: AdminPages }
