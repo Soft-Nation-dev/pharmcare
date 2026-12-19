@@ -145,7 +145,7 @@ export default function PortalLayout() {
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
           <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span>{user && <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /></button>}<span className="topbar-avatar">{initials}</span></div>
         </header>}
-        <main key={pathname} className="page-content page-transition"><Outlet /></main>
+        <main className="page-content page-transition"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
       </div>
       {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}>
