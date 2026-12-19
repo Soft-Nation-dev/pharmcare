@@ -15,7 +15,7 @@ export const toMedicine = (product = {}) => ({
   stock: product.pharmacyCount ?? product.availableQuantity ?? 0,
   manufacturer: product.manufacturer || '',
   nafdacNumber: product.nafdacNumber || '',
-  imageUrl: product.imagePath ? `${import.meta.env.BASE_URL}${String(product.imagePath).replace(/^\\/+/, '')}` : product.imageUrl || '',
+  imageUrl: product.imagePath ? `${import.meta.env.BASE_URL}${String(product.imagePath).replace(/^\/+/, '')}` : product.imageUrl || '',
   image: (product.genericName || product.name || 'M')[0].toUpperCase(),
   color: toneFor(product._id || product.id || product.genericName),
   raw: product,
