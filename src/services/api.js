@@ -110,7 +110,8 @@ export const intelligenceApi = {
 }
 
 
-const visibleCatalogue = medicationCatalogue.filter((item) => item.brandName?.trim() && item.genericName?.trim())
+const catalogueReviewHold = new Set([2, 15, 45, 67, 72])
+const visibleCatalogue = medicationCatalogue.filter((item) => item.brandName?.trim() && item.genericName?.trim() && !catalogueReviewHold.has(item.catalogueNumber))
 const catalogueMatches = (item, query = '') => {
   const needle = query.trim().toLowerCase()
   return !needle || [item.brandName, item.genericName, item.category, item.strength, item.dosageForm, item.manufacturer]
