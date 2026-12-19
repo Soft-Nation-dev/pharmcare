@@ -38,6 +38,7 @@ function HomePage() {
   const [medicines, setMedicines] = useState([])
   const [pharmacies, setPharmacies] = useState([])
   const [error, setError] = useState('')
+  const [pharmacyError, setPharmacyError] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [searching, setSearching] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -45,13 +46,24 @@ function HomePage() {
   const deferredQuery = useDeferredValue(query)
 
   useEffect(() => {
+    let active = true
     setError('')
-    Promise.all([catalogueApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 3 })])
-      .then(([products, places]) => {
-        setMedicines(products.items.map(toMedicine))
-        setPharmacies(places.items.map(toPharmacy))
+    setPharmacyError('')
+    Promise.allSettled([catalogueApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 3 })])
+      .then(([productsResult, placesResult]) => {
+        if (!active) return
+        if (productsResult.status === 'fulfilled') {
+          setMedicines((productsResult.value?.items || []).map(toMedicine))
+        } else {
+          setError(productsResult.reason?.message || 'The medicine catalogue is temporarily unavailable.')
+        }
+        if (placesResult.status === 'fulfilled') {
+          setPharmacies((placesResult.value?.items || []).map(toPharmacy))
+        } else {
+          setPharmacyError(placesResult.reason?.message || 'The pharmacy directory is temporarily unavailable.')
+        }
       })
-      .catch((requestError) => setError(requestError.message))
+    return () => { active = false }
   }, [reloadKey])
 
   useEffect(() => {
@@ -141,7 +153,10 @@ function HomePage() {
       </section>
       <section className="home-pharmacy-section">
         <div className="pharmacy-section-copy"><span>IN YOUR NEIGHBOURHOOD</span><h2>A trusted counter is closer than you think.</h2><p>Find participating pharmacies and check their current medicine listings.</p><Link className="button primary" to="/pharmacies">Explore the directory <ArrowRight size={17} /></Link></div>
-        <div className="pharmacy-card-stack">{pharmacies.map((pharmacy) => <PharmacyCard key={pharmacy.id} pharmacy={pharmacy} />)}</div>
+        <div className="pharmacy-card-stack">
+          {pharmacies.map((pharmacy) => <PharmacyCard key={pharmacy.id} pharmacy={pharmacy} />)}
+          {!pharmacies.length && <div className="home-pharmacy-empty">{pharmacyError || 'Explore the pharmacy directory to find participating locations.'}</div>}
+        </div>
       </section>
     </>
   )
