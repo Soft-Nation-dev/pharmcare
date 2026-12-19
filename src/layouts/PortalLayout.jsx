@@ -134,6 +134,22 @@ export default function PortalLayout() {
         <main key={pathname} className="page-content page-transition"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
       </div>
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+        {(role === 'customer'
+          ? [
+              { label: 'Home', path: '/', icon: LayoutDashboard },
+              { label: 'Medicines', path: '/medicines', icon: Search },
+              { label: 'Pharmacies', path: '/pharmacies', icon: MapPin },
+              { label: user ? 'Profile' : 'Sign in', path: user ? '/profile' : '/login', icon: user ? Settings : Shield },
+            ]
+          : navigation[role].slice(0, 4)
+        ).map(({ label, path, icon: Icon }) => (
+          <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }
