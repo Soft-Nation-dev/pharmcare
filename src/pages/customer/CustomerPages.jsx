@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Minus, Navigation, PackageCheck, Phone, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
-import { discoveryApi, intelligenceApi, productApi, userApi } from '../../services/api.js'
+import { catalogueApi, discoveryApi, intelligenceApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { formatNaira, titleCase } from '../../utils/format.js'
@@ -42,7 +42,7 @@ function HomePage() {
 
   useEffect(() => {
     setError('')
-    Promise.all([productApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 3 })])
+    Promise.all([catalogueApi.list({ limit: 4 }), discoveryApi.pharmacies({ limit: 3 })])
       .then(([products, places]) => {
         setMedicines(products.items.map(toMedicine))
         setPharmacies(places.items.map(toPharmacy))
@@ -61,7 +61,7 @@ function HomePage() {
     let active = true
     setSearching(true)
     const timer = window.setTimeout(() => {
-      discoveryApi.medicines({ q: term, includeUnavailable: true, limit: 5 })
+      catalogueApi.search({ q: term, includeUnavailable: true, limit: 5 })
         .then((result) => {
           if (active) setSuggestions(result.items.map(toMedicine))
         })
@@ -163,8 +163,8 @@ function MedicineList({ page }) {
     setLoading(true)
     setError('')
     const request = submittedQuery.trim().length >= 2
-      ? discoveryApi.medicines({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, includeUnavailable: true, limit: 50 })
-      : productApi.list({ prescriptionClass: prescriptionClass || undefined, limit: 50 })
+      ? catalogueApi.search({ q: submittedQuery.trim(), prescriptionClass: prescriptionClass || undefined, includeUnavailable: true, limit: 50 })
+      : catalogueApi.list({ prescriptionClass: prescriptionClass || undefined, limit: 50 })
     request.then((result) => setItems(result.items.map(toMedicine)))
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false))
@@ -181,7 +181,7 @@ function MedicineList({ page }) {
     let active = true
     setSearching(true)
     const timer = window.setTimeout(() => {
-      discoveryApi.medicines({ q: term, includeUnavailable: true, limit: 6 })
+      catalogueApi.search({ q: term, includeUnavailable: true, limit: 6 })
         .then((result) => {
           if (active) setSuggestions(result.items.map(toMedicine))
         })
@@ -247,6 +247,7 @@ function MedicineList({ page }) {
           <div><h2>{resultHeading}</h2></div>
           <span className="results-count"><SlidersHorizontal size={16} /> {resultSummary}</span>
         </div>
+        <p className="catalogue-disclaimer">Catalogue reference only. Prices are supplied figures, not confirmed live pharmacy prices or stock availability. Confirm current price, product details and availability with a participating pharmacy.</p>
         <div className="directory-toolbar">
           <div className="filter-tabs" aria-label="Filter medicines by class">
             <button type="button" className={!prescriptionClass ? 'selected' : ''} onClick={() => updateSearch(submittedQuery, '')}>All medicines</button>
@@ -275,7 +276,7 @@ function MedicineDetail() {
   const [verifying, setVerifying] = useState(false)
 
   useEffect(() => {
-    Promise.all([productApi.get(id), discoveryApi.compare(id, { limit: 10 })])
+    Promise.all([catalogueApi.get(id), discoveryApi.compare(id, { limit: 10 }).catch(() => ({ items: [], summary: { pharmacyCount: 0 } }))])
       .then(([product, offers]) => {
         setMedicine(toMedicine(product))
         setComparison(offers)
@@ -312,7 +313,7 @@ function PriceComparison() {
 
   useEffect(() => {
     setError('')
-    productApi.list({ limit: 50 })
+    catalogueApi.list({ limit: 50 })
       .then((result) => {
         const nextProducts = Array.isArray(result?.items) ? result.items.map(toMedicine).filter((item) => item.id) : []
         setProducts(nextProducts)
