@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, HeartPulse, Pill, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, Pill, ShieldCheck } from 'lucide-react'
 import { authApi } from '../services/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -27,6 +27,7 @@ export default function AuthPage({ page }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [complete, setComplete] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const isSplash = page === 'splash'
   const isWelcome = page === 'welcome'
   const isRegister = page === 'signup' || page === 'pharmacy-register'
@@ -135,6 +136,44 @@ export default function AuthPage({ page }) {
           <div className="welcome-trust"><ShieldCheck size={16} /> Verified pharmacy information <span /> Private by design</div>
         </div>
         <div className="welcome-index">01 <span /> 03</div>
+      </main>
+    )
+  }
+
+  if (page === 'login') {
+    return (
+      <main className="login-revival-screen">
+        <div className="login-atmosphere" aria-hidden="true"><span /><span /><span /><span /></div>
+        <Link className="login-brand" to="/" aria-label="PharmCare home">
+          <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
+          <span><strong>pharm<span>care</span></strong><small>THE LOCAL APOTHECARY</small></span>
+        </Link>
+
+        <section className="login-welcome-panel">
+          <span className="login-kicker"><MapPin size={15} /> CARE ACROSS NIGERIA</span>
+          <h1>Welcome<br />back.</h1>
+          <div className="login-rule" />
+          <p>Search medicine, compare real local prices and stay connected to verified pharmacies near you.</p>
+          <Link className="login-learn-link" to="/medicines">Explore PharmCare <ArrowRight size={17} /></Link>
+          <div className="login-trust-note"><ShieldCheck size={17} /><span><strong>Secure access</strong><small>Your health search stays private.</small></span></div>
+        </section>
+
+        <section className="login-card-wrap">
+          <Link to="/" className="login-back-link"><ArrowLeft size={15} /> Back home</Link>
+          <div className="login-glass-card">
+            <div className="login-card-heading"><span>SIGN IN</span><h2>Your care,<br />one login away.</h2><p>Enter your account details to continue.</p></div>
+            {error && <p className="login-error" role="alert">{error}</p>}
+            <form className="login-revival-form" onSubmit={submit}>
+              <label><span>Email address</span><div className="login-input-shell"><Mail size={18} /><input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></div></label>
+              <label><span>Password</span><div className="login-input-shell"><LockKeyhole size={18} /><input name="password" required type={showPassword ? 'text' : 'password'} autoComplete="current-password" minLength="8" placeholder="Enter your password" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
+              <div className="login-form-meta"><label><input type="checkbox" name="remember" /> Keep me signed in</label><Link to="/forgot-password">Forgot password?</Link></div>
+              <button disabled={busy} type="submit" className="login-submit">{busy ? <><span className="button-loader" /> Signing you in…</> : <>Sign in <ArrowRight size={18} /></>}</button>
+            </form>
+            <div className="login-divider"><span />NEW HERE?<span /></div>
+            <p className="login-signup">Create an account to save searches and get closer to care. <Link to="/signup">Sign up</Link></p>
+            <div className="login-portal-links"><Link to="/pharmacy/login">Pharmacy portal</Link><Link to="/admin/login">Admin access</Link></div>
+          </div>
+        </section>
       </main>
     )
   }

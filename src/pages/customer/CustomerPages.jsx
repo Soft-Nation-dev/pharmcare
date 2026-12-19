@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Navigation, PackageCheck, Phone, RefreshCw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Minus, Navigation, PackageCheck, Phone, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
 import { discoveryApi, intelligenceApi, productApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -8,7 +8,7 @@ import { formatNaira, titleCase } from '../../utils/format.js'
 import { CheckItem, EmptyState, MedicineTile, PageHeading, PharmacyMark, SectionHeading, StatusPill, VerifiedMark } from '../../components/UI.jsx'
 
 function RequestState({ loading, error, empty, children }) {
-  if (loading) return <EmptyState title="Loading live PharmCare data">The service may take a moment to wake up.</EmptyState>
+  if (loading) return <div className="pharmcare-loader" role="status"><span className="loader-orbit"><i /><i /><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span><strong>Connecting to PharmCare</strong><small>Checking live local information…</small><span className="loader-line" /></div>
   if (error) return <EmptyState title="We could not load this information">{error}</EmptyState>
   if (empty) return <EmptyState title="No matching information">Try another search or location.</EmptyState>
   return children
@@ -311,22 +311,50 @@ function PriceComparison() {
   const selectedId = searchParams.get('medicine') || products[0]?.id || ''
 
   useEffect(() => {
-    productApi.list({ limit: 50 }).then((result) => setProducts(result.items.map(toMedicine))).catch((requestError) => setError(requestError.message))
+    setError('')
+    productApi.list({ limit: 50 })
+      .then((result) => {
+        const nextProducts = Array.isArray(result?.items) ? result.items.map(toMedicine).filter((item) => item.id) : []
+        setProducts(nextProducts)
+        if (!nextProducts.length) {
+          setError('No medicines are available for comparison yet.')
+          setLoading(false)
+        }
+      })
+      .catch((requestError) => {
+        setError(requestError.message)
+        setLoading(false)
+      })
   }, [])
   useEffect(() => {
     if (!selectedId) return
     setLoading(true)
+    setError('')
+    setComparison(null)
     discoveryApi.compare(selectedId, { sortBy: 'price', limit: 50 })
-      .then(setComparison).catch((requestError) => setError(requestError.message)).finally(() => setLoading(false))
+      .then((result) => setComparison({
+        product: result?.product || null,
+        summary: {
+          pharmacyCount: Number(result?.summary?.pharmacyCount || 0),
+          lowestPrice: result?.summary?.lowestPrice ?? null,
+          highestPrice: result?.summary?.highestPrice ?? null,
+          averagePrice: result?.summary?.averagePrice ?? null,
+        },
+        items: Array.isArray(result?.items) ? result.items.filter(Boolean) : [],
+      }))
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false))
   }, [selectedId])
 
-  const medicine = comparison ? toMedicine(comparison.product) : products.find((item) => item.id === selectedId)
-  const saving = comparison?.summary.lowestPrice !== null && comparison?.summary.highestPrice !== null
-    ? comparison.summary.highestPrice - comparison.summary.lowestPrice : 0
+  const medicine = comparison?.product ? toMedicine(comparison.product) : products.find((item) => item.id === selectedId)
+  const summary = comparison?.summary || { pharmacyCount: 0, lowestPrice: null, highestPrice: null, averagePrice: null }
+  const offers = comparison?.items || []
+  const saving = summary.lowestPrice !== null && summary.highestPrice !== null
+    ? Number(summary.highestPrice) - Number(summary.lowestPrice) : 0
   return <>
     <PageHeading eyebrow="SMARTER LOCAL CHOICES" title="Compare prices" description="Compare pharmacy-listed prices for the exact same medicine." />
     <div className="comparison-select"><label htmlFor="compare-medicine">MEDICINE</label><select id="compare-medicine" value={selectedId} onChange={(event) => setSearchParams({ medicine: event.target.value })}>{products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.strength}</option>)}</select><span><Navigation size={15} /> Verified listings</span></div>
-    <RequestState loading={loading} error={error} empty={!comparison?.items.length}>{comparison && medicine && <><div className="comparison-summary"><div className={`summary-medicine ${medicine.color}`}><span>{medicine.image}</span></div><div><span className="eyebrow">BEST LISTED PRICE</span><h2>{medicine.name} <small>{medicine.strength}</small></h2><p>{comparison.summary.pharmacyCount} verified pharmacy listings</p></div><div className="summary-price"><span>FROM</span><strong>{formatNaira(comparison.summary.lowestPrice)}</strong></div><div className="savings"><TrendingDown size={16} /><span>Difference up to<br /><b>{formatNaira(saving)}</b></span></div></div><div className="comparison-table-wrap"><table className="data-table"><thead><tr><th>PHARMACY</th><th>AVAILABILITY</th><th>DISTANCE</th><th>PRICE</th><th /></tr></thead><tbody>{comparison.items.map((offer, index) => { const pharmacy = toPharmacy({ ...offer.pharmacy, distanceKm: offer.distanceKm }); return <tr key={offer.listingId}><td><strong>{pharmacy.name}</strong>{index === 0 && <small className="best-price"> Best price</small>}</td><td><StatusPill>{titleCase(offer.stockStatus)}</StatusPill></td><td>{pharmacy.distance}</td><td className="price-cell">{formatNaira(offer.price)}</td><td><Link className="table-action" to={`/pharmacies/${pharmacy.id}`}>View <ArrowUpRight size={14} /></Link></td></tr> })}</tbody></table></div></>}</RequestState>
+    <RequestState loading={loading} error={error} empty={!offers.length}>{comparison && medicine && !!offers.length && <><div className="comparison-summary"><div className={`summary-medicine ${medicine.color}`}><span>{medicine.image}</span></div><div><span className="eyebrow">BEST LISTED PRICE</span><h2>{medicine.name} <small>{medicine.strength}</small></h2><p>{summary.pharmacyCount} verified pharmacy listings</p></div><div className="summary-price"><span>FROM</span><strong>{formatNaira(summary.lowestPrice)}</strong></div><div className="savings"><TrendingDown size={16} /><span>Difference up to<br /><b>{formatNaira(saving)}</b></span></div></div><div className="comparison-table-wrap"><table className="data-table"><thead><tr><th>PHARMACY</th><th>AVAILABILITY</th><th>DISTANCE</th><th>PRICE</th><th /></tr></thead><tbody>{offers.map((offer, index) => { const pharmacy = toPharmacy({ ...(offer.pharmacy || {}), distanceKm: offer.distanceKm }); return <tr key={offer.listingId || `${pharmacy.id}-${index}`}><td><strong>{pharmacy.name}</strong>{index === 0 && <small className="best-price"> Best price</small>}</td><td><StatusPill>{titleCase(offer.stockStatus || 'availability unknown')}</StatusPill></td><td>{pharmacy.distance}</td><td className="price-cell">{formatNaira(offer.price)}</td><td>{pharmacy.id && <Link className="table-action" to={`/pharmacies/${pharmacy.id}`}>View <ArrowUpRight size={14} /></Link>}</td></tr> })}</tbody></table></div></>}</RequestState>
     <div className="disclaimer"><ShieldCheck size={15} /><span>Prices and availability are provided by pharmacies and may change. Confirm before travelling.</span></div>
   </>
 }
@@ -341,13 +369,15 @@ function PharmaciesPage() {
   const [mapLocation, setMapLocation] = useState({ lat: 9.082, lng: 8.6753, label: 'Nigeria' })
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState('')
+  const [radiusKm, setRadiusKm] = useState(25)
+  const [mapZoom, setMapZoom] = useState(7)
 
   const load = (filters = {}) => {
     setLoading(true)
     setError('')
     return discoveryApi.pharmacies({ ...filters, limit: 50 })
       .then((result) => {
-        const pharmacies = result.items.map(toPharmacy)
+        const pharmacies = Array.isArray(result?.items) ? result.items.map(toPharmacy) : []
         setItems(pharmacies)
         setSelectedId((current) => pharmacies.some((item) => item.id === current) ? current : (pharmacies[0]?.id || ''))
         return pharmacies
@@ -359,7 +389,11 @@ function PharmaciesPage() {
 
   function submit(event) {
     event.preventDefault()
-    load({ ...(state.trim() ? { state: state.trim() } : {}), ...(lga.trim() ? { lga: lga.trim() } : {}) })
+    const stateValue = state.trim()
+    const lgaValue = lga.trim()
+    setMapLocation((current) => ({ ...current, label: [lgaValue, stateValue].filter(Boolean).join(', ') || 'Nigeria' }))
+    setMapZoom(stateValue || lgaValue ? 0.7 : 7)
+    load({ ...(stateValue ? { state: stateValue } : {}), ...(lgaValue ? { lga: lgaValue } : {}) })
   }
 
   function useMyLocation() {
@@ -372,19 +406,42 @@ function PharmaciesPage() {
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       const nextLocation = { lat: coords.latitude, lng: coords.longitude, label: 'Your location' }
       setMapLocation(nextLocation)
+      setMapZoom(0.16)
       setState('')
       setLga('')
-      load({ lat: nextLocation.lat, lng: nextLocation.lng, radiusKm: 25 }).finally(() => setLocating(false))
+      load({ lat: nextLocation.lat, lng: nextLocation.lng, radiusKm }).finally(() => setLocating(false))
     }, () => {
       setLocationError('We could not access your location. Allow location access and try again.')
       setLocating(false)
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 })
   }
 
+  function changeRadius(event) {
+    const nextRadius = Number(event.target.value)
+    setRadiusKm(nextRadius)
+    if (mapLocation.label === 'Your location') {
+      load({ lat: mapLocation.lat, lng: mapLocation.lng, radiusKm: nextRadius })
+    }
+  }
+
+  function selectPharmacy(pharmacy) {
+    setSelectedId(pharmacy.id)
+    if (pharmacy.latitude != null && pharmacy.longitude != null) setMapZoom(0.055)
+  }
+
+  function resetMap() {
+    setState('')
+    setLga('')
+    setSelectedId('')
+    setMapLocation({ lat: 9.082, lng: 8.6753, label: 'Nigeria' })
+    setMapZoom(7)
+    load()
+  }
+
   const selected = items.find((item) => item.id === selectedId) || items[0]
   const mapLat = Number(selected?.latitude ?? mapLocation.lat)
   const mapLng = Number(selected?.longitude ?? mapLocation.lng)
-  const mapDelta = selected?.latitude != null && selected?.longitude != null ? 0.055 : (mapLocation.label === 'Your location' ? 0.16 : 7)
+  const mapDelta = mapZoom
   const bbox = [mapLng - mapDelta, mapLat - mapDelta, mapLng + mapDelta, mapLat + mapDelta].map((value) => value.toFixed(6)).join('%2C')
   const marker = selected?.latitude != null && selected?.longitude != null ? `&marker=${mapLat.toFixed(6)}%2C${mapLng.toFixed(6)}` : (mapLocation.label === 'Your location' ? `&marker=${mapLat.toFixed(6)}%2C${mapLng.toFixed(6)}` : '')
   const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik${marker}`
@@ -397,6 +454,8 @@ function PharmaciesPage() {
   return <section className="pharmacy-map-page">
     <iframe className="pharmacy-map-canvas" title="Map of PharmCare pharmacies" src={mapUrl} loading="eager" />
     <div className="pharmacy-map-tint" aria-hidden="true" />
+    <div className="map-live-badge"><span /> LIVE PHARMACY MAP</div>
+    <div className="map-toolbar" aria-label="Map controls"><button type="button" onClick={() => setMapZoom((value) => Math.max(value * 0.58, 0.015))} aria-label="Zoom in"><Plus size={18} /></button><button type="button" onClick={() => setMapZoom((value) => Math.min(value * 1.72, 15))} aria-label="Zoom out"><Minus size={18} /></button><button type="button" onClick={resetMap} aria-label="Reset map"><RotateCcw size={17} /></button></div>
 
     <section className="map-search-panel" aria-label="Search pharmacies">
       <span className="map-panel-eyebrow"><MapPin size={14} /> VERIFIED PHARMACIES</span>
@@ -406,7 +465,7 @@ function PharmaciesPage() {
         <label><span>LGA</span><input value={lga} onChange={(event) => setLga(event.target.value)} placeholder="e.g. Ikeja" /></label>
         <button className="map-search-submit" type="submit" aria-label="Search pharmacies"><Search size={20} /></button>
       </form>
-      <button className="location-button" type="button" onClick={useMyLocation} disabled={locating}>{locating ? <LoaderCircle className="spin" size={17} /> : <LocateFixed size={17} />} {locating ? 'Finding you…' : 'Use my location'}</button>
+      <div className="map-location-controls"><button className="location-button" type="button" onClick={useMyLocation} disabled={locating}>{locating ? <LoaderCircle className="spin" size={17} /> : <LocateFixed size={17} />} {locating ? 'Finding you…' : 'Use my location'}</button><label>WITHIN <select value={radiusKm} onChange={changeRadius}><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label></div>
       {locationError && <p className="map-location-error" role="alert">{locationError}</p>}
     </section>
 
@@ -414,7 +473,7 @@ function PharmaciesPage() {
       <div className="map-results-heading"><div><span>{mapLocation.label}</span><strong>{loading ? 'Finding pharmacies…' : `${items.length} ${items.length === 1 ? 'pharmacy' : 'pharmacies'}`}</strong></div>{loading && <LoaderCircle className="spin" size={19} />}</div>
       {error && <div className="map-message" role="alert"><WifiOff size={20} /><strong>Live results are unavailable.</strong><small>{error}</small><button type="button" onClick={() => load()}>Try again</button></div>}
       {!loading && !error && !items.length && <div className="map-message"><MapPin size={20} /><strong>No pharmacy found here.</strong><small>Try another State or a wider nearby search.</small></div>}
-      {!!items.length && <div className="map-result-list">{items.map((pharmacy, index) => <button key={pharmacy.id} type="button" className={`map-result-card ${pharmacy.id === selected?.id ? 'selected' : ''}`} onClick={() => setSelectedId(pharmacy.id)}><span className={`map-result-number ${pharmacy.color}`}>{index + 1}</span><span><strong>{pharmacy.name}</strong><small>{[pharmacy.address, pharmacy.lga, pharmacy.state].filter(Boolean).join(', ')}</small><em>{pharmacy.distance !== 'Location unavailable' ? pharmacy.distance : 'Verified pharmacy'}</em></span><ChevronRight size={17} /></button>)}</div>}
+      {!!items.length && <div className="map-result-list">{items.map((pharmacy, index) => <button key={pharmacy.id} type="button" className={`map-result-card ${pharmacy.id === selected?.id ? 'selected' : ''}`} onClick={() => selectPharmacy(pharmacy)}><span className={`map-result-number ${pharmacy.color}`}>{index + 1}</span><span><strong>{pharmacy.name}</strong><small>{[pharmacy.address, pharmacy.lga, pharmacy.state].filter(Boolean).join(', ')}</small><em>{pharmacy.distance !== 'Location unavailable' ? pharmacy.distance : 'Verified pharmacy'}</em></span><ChevronRight size={17} /></button>)}</div>}
     </aside>
 
     {selected && <article className="map-detail-card">

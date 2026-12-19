@@ -11,12 +11,16 @@ import { useAuth } from './context/AuthContext.jsx'
 
 const pages = { customer: CustomerPages, pharmacy: PharmacyPages, admin: AdminPages }
 
+function AppLoader() {
+  return <div className="app-loading-screen" role="status"><span className="app-loading-mark"><i /><i /><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span><strong>PharmCare</strong><small>Bringing local care closer…</small><span className="app-loading-track"><i /></span></div>
+}
+
 function PortalRoute({ page, role }) {
   const Page = pages[role]
   const location = useLocation()
   const { user, loading } = useAuth()
   const isPublicCustomerPage = role === 'customer' && page !== 'profile'
-  if (loading) return <div className="empty-state"><strong>Loading PharmCare...</strong></div>
+  if (loading) return <AppLoader />
   if (!user && !isPublicCustomerPage) {
     const loginPath = role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login'
     return <Navigate to={loginPath} replace state={{ from: location.pathname }} />

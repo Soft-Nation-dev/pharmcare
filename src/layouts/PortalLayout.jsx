@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Activity, Bell, Boxes, Building2, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Pill, Search, Settings, Shield, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -44,6 +44,40 @@ export default function PortalLayout() {
   const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest visitor'
   const initials = initialsFor(displayName)
 
+  useEffect(() => {
+    const root = document.querySelector('.page-content')
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const selector = 'section, .medicine-tile, .pharmacy-card, .metric-card, .comparison-summary, .comparison-table-wrap, .info-panel, .verification-checks > *'
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' })
+    const register = (scope) => {
+      if (scope.matches?.(selector)) {
+        scope.classList.add('reveal-on-scroll')
+        observer.observe(scope)
+      }
+      scope.querySelectorAll?.(selector).forEach((element) => {
+        if (element.classList.contains('reveal-on-scroll')) return
+        element.classList.add('reveal-on-scroll')
+        observer.observe(element)
+      })
+    }
+    register(root)
+    const mutationObserver = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) register(node)
+    })))
+    mutationObserver.observe(root, { childList: true, subtree: true })
+    return () => {
+      observer.disconnect()
+      mutationObserver.disconnect()
+    }
+  }, [pathname])
+
   function logout() {
     clearSession()
     navigate(role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login', { replace: true })
@@ -51,6 +85,7 @@ export default function PortalLayout() {
 
   return (
     <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''} ${isPublicImmersivePage ? 'public-hero-shell' : ''} ${isPublicHome ? 'public-home-shell' : ''} ${isMedicineSearch ? 'public-search-shell' : ''} ${isPharmacyMap ? 'public-map-shell' : ''}`}>
+      <span key={pathname} className="route-progress" aria-hidden="true" />
       {role !== 'customer' && <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
           <span className="brand-symbol"><Pill size={19} strokeWidth={2.2} /></span>
@@ -96,7 +131,7 @@ export default function PortalLayout() {
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
           <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span>{user && <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /></button>}<span className="topbar-avatar">{initials}</span></div>
         </header>}
-        <main className="page-content"><Outlet /></main>
+        <main key={pathname} className="page-content page-transition"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
       </div>
     </div>
