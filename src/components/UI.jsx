@@ -44,7 +44,7 @@ export function StatusPill({ children }) {
 export function MedicineTile({ medicine, to, onClick }) {
   const content = (
     <>
-      <div className={`medicine-art ${medicine.color}`}>{medicine.imageUrl ? <img src={medicine.imageUrl} alt={`${medicine.brand} ${medicine.strength} pack`} loading="lazy" onError={(event) => { event.currentTarget.hidden = true }} /> : <span>{medicine.image}</span>}<i /></div>
+      <div className={`medicine-art ${medicine.color}`}>{medicine.imageUrl ? <><img src={medicine.imageUrl} alt={`${medicine.brand} ${medicine.strength} pack`} loading="lazy" onError={(event) => { event.currentTarget.parentElement.classList.add("image-failed") }} /><span className="medicine-art-fallback">{medicine.image}</span></> : <span>{medicine.image}</span>}<i /></div>
       <div className="medicine-info">
         <div className="medicine-brand">{medicine.brand} · {medicine.strength}</div>
         <strong>{medicine.name}</strong>
