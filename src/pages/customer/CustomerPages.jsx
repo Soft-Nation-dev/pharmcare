@@ -130,6 +130,7 @@ function HomePage() {
       </section>
       <section className="home-section medicine-edit">
         <div className="home-section-heading"><div><span>THE MEDICINE SHELF</span><h2>Start with what you need.</h2></div><Link className="editorial-link" to="/medicines">Browse all medicines <ArrowUpRight size={17} /></Link></div>
+        <p className="catalogue-disclaimer">Catalogue reference prices only. Confirm current prices and stock with a participating pharmacy before travelling.</p>
         {error
           ? <div className="home-catalogue-status" role="alert"><span><WifiOff size={21} /></span><div><strong>The medicine shelf is taking a moment.</strong><small>{error}</small></div><button type="button" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw size={15} /> Try again</button></div>
           : <div className="medicine-grid home-medicine-grid">{medicines.map((medicine) => <MedicineTile key={medicine.id} medicine={medicine} onClick={() => navigate(`/medicines/${medicine.id}`)} />)}</div>}
