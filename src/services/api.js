@@ -1,3 +1,5 @@
+import medicationCatalogue from '../data/medicationCatalogue.json'
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://pharmcare-backend.onrender.com').replace(/\/$/, '')
 
 export class ApiError extends Error {
@@ -105,6 +107,43 @@ export const intelligenceApi = {
     body: { nrn, productName },
   }),
   marketInsights: () => apiRequest('/api/intelligence/market-insights'),
+}
+
+
+const visibleCatalogue = medicationCatalogue.filter((item) => item.brandName?.trim() && item.genericName?.trim())
+const catalogueMatches = (item, query = '') => {
+  const needle = query.trim().toLowerCase()
+  return !needle || [item.brandName, item.genericName, item.category, item.strength, item.dosageForm, item.manufacturer]
+    .some((value) => String(value || '').toLowerCase().includes(needle))
+}
+const catalogueClassMatches = (item, prescriptionClass = '') => {
+  const status = String(item.prescriptionStatus || '').toLowerCase()
+  if (!prescriptionClass) return true
+  if (prescriptionClass === 'otc') return status === 'otc'
+  if (prescriptionClass === 'prescription_only') return status === 'pom'
+  if (prescriptionClass === 'pharmacy_only') return status === 'pharmacy'
+  return true
+}
+export const catalogueApi = {
+  list: (query = {}) => {
+    const matches = visibleCatalogue.filter((item) =>
+      catalogueMatches(item, query.q || '') && catalogueClassMatches(item, query.prescriptionClass || '')
+    )
+    const limit = Math.max(1, Number(query.limit) || 100)
+    const page = Math.max(1, Number(query.page) || 1)
+    const items = matches.slice((page - 1) * limit, page * limit)
+    return Promise.resolve({ items, pagination: { total: matches.length, limit, page, pages: Math.ceil(matches.length / limit) }, source: 'catalogue' })
+  },
+  search: (query = {}) => {
+    const items = visibleCatalogue.filter((item) =>
+      catalogueMatches(item, query.q || '') && catalogueClassMatches(item, query.prescriptionClass || '')
+    ).slice(0, Math.max(1, Number(query.limit) || 20))
+    return Promise.resolve({ items, pagination: { total: items.length, limit: Number(query.limit) || 20, page: 1, pages: 1 }, source: 'catalogue' })
+  },
+  get: (id) => {
+    const item = visibleCatalogue.find((entry) => entry.catalogueId === String(id) || String(entry.catalogueNumber) === String(id))
+    return item ? Promise.resolve(item) : Promise.reject(new ApiError('Medicine not found in the PharmCare catalogue.', 404))
+  },
 }
 
 export { API_BASE_URL }
