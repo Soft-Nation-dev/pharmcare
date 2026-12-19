@@ -134,6 +134,35 @@ export default function PortalLayout() {
         <main key={pathname} className="page-content page-transition"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
       </div>
+      {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}>
+        <aside className="mobile-menu-drawer" aria-label="Mobile navigation" onClick={(event) => event.stopPropagation()}>
+          <div className="mobile-menu-head">
+            <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
+              <span className="brand-symbol"><Pill size={19} /></span>
+              <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
+            </Link>
+            <button className="mobile-menu-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={20} /></button>
+          </div>
+          <div className="mobile-menu-account">
+            <span className="avatar">{initials}</span>
+            <span><strong>{displayName}</strong><small>{user ? roleTitles[role] : 'Browsing PharmCare'}</small></span>
+          </div>
+          <span className="mobile-menu-label">YOUR WORKSPACE</span>
+          <nav className="mobile-menu-links" aria-label="Mobile pages">
+            {navigation[role].map(({ label, path, icon: Icon, badge }) => (
+              <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>
+                <Icon size={19} /><span>{label}</span>{badge && <small>{badge}</small>}<ChevronRight size={16} />
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mobile-menu-foot">
+            {user
+              ? <button type="button" onClick={logout}><LogOut size={18} /> Sign out</button>
+              : <Link to="/login" onClick={() => setMenuOpen(false)}><Shield size={18} /> Sign in to PharmCare</Link>}
+            <small>Local care, made easier.</small>
+          </div>
+        </aside>
+      </div>}
       <nav className="mobile-bottom-nav" aria-label="Quick navigation">
         {(role === 'customer'
           ? [
