@@ -78,6 +78,20 @@ export default function PortalLayout() {
     }
   }, [pathname])
 
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [menuOpen])
+
   function logout() {
     clearSession()
     navigate(role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login', { replace: true })
@@ -121,13 +135,13 @@ export default function PortalLayout() {
         <div className="public-actions">
           <span className="public-location"><MapPin size={15} /> Nigeria</span>
           <Link className="button public-account" to={user ? '/profile' : '/login'}>{user ? displayName : 'Sign in'}</Link>
-          <button className="icon-button public-menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
+          <button className="icon-button public-menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="pharmcare-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
         </div>
       </header>}
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="main-column">
         {role !== 'customer' && <header className="topbar">
-          <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="pharmcare-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
           <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span>{user && <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /></button>}<span className="topbar-avatar">{initials}</span></div>
         </header>}
@@ -135,7 +149,7 @@ export default function PortalLayout() {
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
       </div>
       {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}>
-        <aside className="mobile-menu-drawer" aria-label="Mobile navigation" onClick={(event) => event.stopPropagation()}>
+        <aside id="pharmcare-mobile-menu" className="mobile-menu-drawer" aria-label="Mobile navigation" onClick={(event) => event.stopPropagation()}>
           <div className="mobile-menu-head">
             <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
               <span className="brand-symbol"><Pill size={19} /></span>
