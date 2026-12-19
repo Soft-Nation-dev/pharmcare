@@ -194,8 +194,12 @@ export default function PortalLayout() {
           </div>
           <div className="mobile-menu-foot">
             {user
-              ? <button type="button" onClick={logout}><LogOut size={18} /> Sign out</button>
-              : <Link to="/login" onClick={() => setMenuOpen(false)}><Shield size={18} /> Sign in to PharmCare</Link>}
+              ? <button className="mobile-menu-signout" type="button" onClick={logout}><LogOut size={17} /> Sign out</button>
+              : <span className="mobile-menu-guest-note">Browsing PharmCare as a guest</span>}
+            <div className="mobile-menu-cta-row">
+              <Link className="mobile-menu-cta primary" to="/medicines" onClick={() => setMenuOpen(false)}>Find medicine <Search size={15} /></Link>
+              <Link className="mobile-menu-cta secondary" to="/pharmacies" onClick={() => setMenuOpen(false)}>Nearby pharmacies <MapPin size={15} /></Link>
+            </div>
             <small>Local care, made easier.</small>
           </div>
         </aside>
