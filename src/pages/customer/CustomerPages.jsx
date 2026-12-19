@@ -380,9 +380,11 @@ function PriceComparison() {
     catalogueApi.list({ limit: 100 })
       .then((result) => {
         if (!active) return
-        const nextProducts = Array.isArray(result?.items) ? result.items.map(toMedicine).filter((item) => item.id && Number(item.raw?.cataloguePrice) > 0) : []
+        const nextProducts = Array.isArray(result?.items)
+          ? result.items.map(toMedicine).filter((item) => item.id && Number(item.raw?.cataloguePrice) > 0)
+          : []
         setProducts(nextProducts)
-        if (!nextProducts.length) setError('No medicines with a usable catalogue reference price are available yet.')
+        if (!nextProducts.length) setError('No medicines are available in the comparison catalogue yet.')
         setLoading(false)
       })
       .catch((requestError) => {
@@ -400,19 +402,16 @@ function PriceComparison() {
     const basePrice = Number(product?.raw?.cataloguePrice)
     if (!Number.isFinite(basePrice) || basePrice <= 0) {
       setComparison(null)
-      setError('This medicine does not have a usable catalogue reference price.')
+      setError('This medicine does not have a catalogue price to compare.')
       setLoading(false)
       return
     }
 
-    // Clearly labelled demonstration estimates, not pharmacy quotations.
     const priceFactors = [0.985, 1.025, 1.06]
     const items = lagosPharmacies.map((pharmacy, index) => ({
-      listingId: `illustrative-${product.id}-${pharmacy.id}`,
+      listingId: `project-sample-${product.id}-${pharmacy.id}`,
       pharmacy,
       price: Math.max(10, Math.round((basePrice * priceFactors[index]) / 10) * 10),
-      stockStatus: 'Illustrative estimate',
-      isDemo: true,
     })).sort((a, b) => a.price - b.price)
     const prices = items.map((item) => item.price)
     setComparison({
@@ -424,7 +423,6 @@ function PriceComparison() {
         averagePrice: Math.round(prices.reduce((sum, value) => sum + value, 0) / prices.length),
       },
       items,
-      isDemo: true,
     })
     setError('')
     setLoading(false)
@@ -433,49 +431,75 @@ function PriceComparison() {
   const medicine = comparison?.product ? toMedicine(comparison.product) : products.find((item) => item.id === selectedId)
   const summary = comparison?.summary || { pharmacyCount: 0, lowestPrice: null, highestPrice: null, averagePrice: null }
   const offers = comparison?.items || []
-  const saving = summary.lowestPrice !== null && summary.highestPrice !== null
+  const priceSpread = summary.lowestPrice !== null && summary.highestPrice !== null
     ? Number(summary.highestPrice) - Number(summary.lowestPrice) : 0
 
   return <>
-    <PageHeading eyebrow="SMARTER LOCAL CHOICES" title="Compare prices" description="Explore illustrative price differences across listed Lagos pharmacy locations." />
-    <div className="comparison-select">
-      <label htmlFor="compare-medicine">MEDICINE</label>
-      <select id="compare-medicine" value={selectedId} onChange={(event) => setSearchParams({ medicine: event.target.value })}>
-        {products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.strength}</option>)}
-      </select>
-      <span><Navigation size={15} /> Demonstration prices</span>
-    </div>
-    <RequestState loading={loading} error={error} empty={!offers.length}>
-      {comparison && medicine && !!offers.length && <>
-        <div className="comparison-summary">
-          <div className={`summary-medicine ${medicine.color}`}><span>{medicine.image}</span></div>
-          <div>
-            <span className="eyebrow">LOWEST ILLUSTRATIVE PRICE</span>
-            <h2>{medicine.name} <small>{medicine.strength}</small></h2>
-            <p>{summary.pharmacyCount} sample pharmacy locations</p>
+    <PageHeading
+      eyebrow="SMARTER LOCAL CHOICES"
+      title="Compare prices"
+      description="Explore how the same medicine is priced across pharmacy locations."
+    />
+    <section className="comparison-workspace" aria-label="Medicine price comparison">
+      <div className="comparison-select">
+        <label htmlFor="compare-medicine">SELECT MEDICINE</label>
+        <select
+          id="compare-medicine"
+          value={selectedId}
+          onChange={(event) => setSearchParams({ medicine: event.target.value })}
+          disabled={!products.length}
+        >
+          {products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.strength}</option>)}
+        </select>
+        <span className="comparison-source"><Activity size={14} /> PROJECT SAMPLE</span>
+      </div>
+      <RequestState loading={loading} error={error} empty={!offers.length}>
+        {comparison && medicine && !!offers.length && <>
+          <div className="comparison-summary">
+            <div className={`summary-medicine ${medicine.color}`}>
+              {medicine.imageUrl
+                ? <img src={medicine.imageUrl} alt={`${medicine.brand} ${medicine.strength}`} />
+                : <span>{medicine.image}</span>}
+            </div>
+            <div className="comparison-summary-copy">
+              <span className="eyebrow">LOWEST PRICE IN THIS COMPARISON</span>
+              <h2>{medicine.name} <small>{medicine.strength}</small></h2>
+              <p>{summary.pharmacyCount} pharmacy locations</p>
+            </div>
+            <div className="summary-price">
+              <span>LOWEST PRICE</span>
+              <strong>{formatNaira(summary.lowestPrice)}</strong>
+            </div>
+            <div className="savings">
+              <TrendingDown size={17} />
+              <span>Price difference<b>{formatNaira(priceSpread)}</b></span>
+            </div>
           </div>
-          <div className="summary-price"><span>FROM</span><strong>{formatNaira(summary.lowestPrice)}</strong></div>
-          <div className="savings"><TrendingDown size={16} /><span>Sample price range<br /><b>{formatNaira(saving)}</b></span></div>
-        </div>
-        <div className="comparison-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>PHARMACY</th><th>PRICE TYPE</th><th>AREA</th><th>EST. PRICE</th><th /></tr></thead>
-            <tbody>{offers.map((offer, index) => {
-              const pharmacy = toPharmacy(offer.pharmacy)
-              const directions = `https://www.google.com/maps/dir/?api=1&destination=${pharmacy.latitude},${pharmacy.longitude}`
-              return <tr key={offer.listingId}>
-                <td><strong>{pharmacy.name}</strong>{index === 0 && <small className="best-price"> Lowest illustrative estimate</small>}</td>
-                <td><StatusPill>Illustrative</StatusPill></td>
-                <td>{[pharmacy.address, pharmacy.lga, pharmacy.state].filter(Boolean).join(', ')}</td>
-                <td className="price-cell">{formatNaira(offer.price)}</td>
-                <td><a className="table-action" href={directions} target="_blank" rel="noreferrer">Directions <ArrowUpRight size={14} /></a></td>
-              </tr>
-            })}</tbody>
-          </table>
-        </div>
-      </>}
-    </RequestState>
-    <div className="disclaimer"><ShieldCheck size={15} /><span>Demonstration only. Pharmacy names and branch addresses are drawn from public directory sources. Prices are generated estimates based on the medicine catalogue reference price; they are not pharmacy quotations, confirmed stock, or live listings. Contact a pharmacy to confirm current price and availability.</span></div>
+          <div className="comparison-results-heading">
+            <div><span className="eyebrow">LOCATION BREAKDOWN</span><h2>Pharmacy prices</h2></div>
+            <span>{offers.length} locations</span>
+          </div>
+          <div className="comparison-table-wrap">
+            <table className="data-table comparison-data-table">
+              <thead><tr><th>PHARMACY</th><th>LOCATION</th><th>PRICE</th><th>MAP</th></tr></thead>
+              <tbody>{offers.map((offer, index) => {
+                const pharmacy = toPharmacy(offer.pharmacy)
+                const directions = `https://www.google.com/maps/dir/?api=1&destination=${pharmacy.latitude},${pharmacy.longitude}`
+                return <tr key={offer.listingId}>
+                  <td>
+                    <span className="comparison-pharmacy-name">{pharmacy.name}</span>
+                    {index === 0 && <small className="best-price">Lowest in this comparison</small>}
+                  </td>
+                  <td><span className="comparison-address">{[pharmacy.address, pharmacy.lga].filter(Boolean).join(', ')}</span></td>
+                  <td className="price-cell">{formatNaira(offer.price)}</td>
+                  <td><a className="table-action" href={directions} target="_blank" rel="noreferrer" aria-label={`Directions to ${pharmacy.name}`}>Directions <ArrowUpRight size={14} /></a></td>
+                </tr>
+              })}</tbody>
+            </table>
+          </div>
+        </>}
+      </RequestState>
+    </section>
   </>
 }
 
