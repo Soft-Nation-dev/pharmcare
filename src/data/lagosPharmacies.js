@@ -1,0 +1,40 @@
+// Publicly listed Lagos pharmacy branches. Coordinates are sourced from
+// published map/location directories; prices and stock are never inferred here.
+export const lagosPharmacies = [
+  {
+    id: 'directory-medplus-saka',
+    name: 'MedPlus Pharmacy — Saka Tinubu',
+    address: '45 Saka Tinubu Street, Victoria Island, Lagos 106104',
+    lga: 'Eti-Osa',
+    state: 'Lagos',
+    phone: '+234 701 348 9458',
+    latitude: 6.45306,
+    longitude: 3.39583,
+    website: 'https://medplusnig.com/sellers/89',
+    sourceUrl: 'https://nigeria.worldplaces.me/places-in-lagos/50606515-medplus-pharmacy.html',
+  },
+  {
+    id: 'directory-healthrite-surulere',
+    name: 'Healthrite Pharmacy & Supermart — Surulere',
+    address: '72 Akerele Street, Shitta, Surulere, Lagos 101241',
+    lga: 'Surulere',
+    state: 'Lagos',
+    phone: '+234 706 539 4886',
+    latitude: 6.50479,
+    longitude: 3.35579,
+    website: 'https://www.healthritepharm.com/pages/contact-page',
+    sourceUrl: 'https://busybuddiesng.com/business/healthrite-pharmacy-supermart-lagos',
+  },
+  {
+    id: 'directory-primus-ajao',
+    name: 'Primus Pharmacy — Ajao Estate',
+    address: '14 Awoniyi Elemo Street, off Osolo Way, Ajao Estate, Lagos 100261',
+    lga: 'Isolo',
+    state: 'Lagos',
+    phone: '+234 816 617 7733',
+    latitude: 6.55005,
+    longitude: 3.33049,
+    website: 'https://www.primuspharmacy.com/contacts',
+    sourceUrl: 'https://busybuddiesng.com/business/primus-pharmacy-lagos',
+  },
+]
