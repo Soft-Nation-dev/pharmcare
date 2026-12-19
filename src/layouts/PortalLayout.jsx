@@ -150,25 +150,48 @@ export default function PortalLayout() {
       </div>
       {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}>
         <aside id="pharmcare-mobile-menu" className="mobile-menu-drawer" aria-label="Mobile navigation" onClick={(event) => event.stopPropagation()}>
-          <div className="mobile-menu-head">
-            <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
-              <span className="brand-symbol"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
-              <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
-            </Link>
-            <button className="mobile-menu-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={20} /></button>
+          <div className="mobile-menu-cover">
+            <div className="mobile-menu-brand-row">
+              <Link className="mobile-menu-brand" to="/" onClick={() => setMenuOpen(false)}>
+                <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
+                <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
+              </Link>
+              <button className="mobile-menu-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={19} /></button>
+            </div>
+            <div className="mobile-menu-profile">
+              <span className="mobile-menu-avatar">{initials}</span>
+              <span className="mobile-menu-identity">
+                <strong>{displayName}</strong>
+                <small>{user ? roleTitles[role] : 'You are browsing as a guest'}</small>
+              </span>
+            </div>
           </div>
-          <div className="mobile-menu-account">
-            <span className="avatar">{initials}</span>
-            <span><strong>{displayName}</strong><small>{user ? roleTitles[role] : 'Browsing PharmCare'}</small></span>
+          <div className="mobile-menu-content">
+            <span className="mobile-menu-label">GENERAL</span>
+            <nav className="mobile-menu-links" aria-label="Main pages">
+              {navigation[role].filter(({ path }) => path !== '/profile' && path !== '/pharmacy/profile').map(({ label, path, icon: Icon, badge }) => (
+                <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>
+                  <span className="mobile-menu-link-icon"><Icon size={18} strokeWidth={1.8} /></span>
+                  <span className="mobile-menu-link-text">{label}</span>
+                  {badge && <small className="mobile-menu-badge">{badge}</small>}
+                  <ChevronRight className="mobile-menu-chevron" size={16} />
+                </NavLink>
+              ))}
+            </nav>
+            {navigation[role].some(({ path }) => path === '/profile' || path === '/pharmacy/profile') && <>
+              <div className="mobile-menu-divider" />
+              <span className="mobile-menu-label">PROFILE</span>
+              <nav className="mobile-menu-links" aria-label="Profile pages">
+                {navigation[role].filter(({ path }) => path === '/profile' || path === '/pharmacy/profile').map(({ label, path, icon: Icon }) => (
+                  <NavLink key={path} to={path} onClick={() => setMenuOpen(false)}>
+                    <span className="mobile-menu-link-icon"><Icon size={18} strokeWidth={1.8} /></span>
+                    <span className="mobile-menu-link-text">{label}</span>
+                    <ChevronRight className="mobile-menu-chevron" size={16} />
+                  </NavLink>
+                ))}
+              </nav>
+            </>}
           </div>
-          <span className="mobile-menu-label">YOUR WORKSPACE</span>
-          <nav className="mobile-menu-links" aria-label="Mobile pages">
-            {navigation[role].map(({ label, path, icon: Icon, badge }) => (
-              <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)}>
-                <Icon size={19} /><span>{label}</span>{badge && <small>{badge}</small>}<ChevronRight size={16} />
-              </NavLink>
-            ))}
-          </nav>
           <div className="mobile-menu-foot">
             {user
               ? <button type="button" onClick={logout}><LogOut size={18} /> Sign out</button>
