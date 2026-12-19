@@ -413,3 +413,20 @@
     padding-left: 10px !important;
   }
 }
+
+
+/* Restore the intentional soft-focus pharmacy artwork on small screens.
+   The earlier deterministic sizing rule disabled all image filters globally;
+   keep reveal animations stable while allowing the hero's visual treatment. */
+@media (max-width: 700px) {
+  .public-home-shell .customer-hero .hero-pharmacy-art {
+    filter: blur(2.6px) saturate(.84) brightness(.78) !important;
+    transform: scale(1.045) !important;
+    transform-origin: center !important;
+  }
+  .public-home-shell .customer-hero .hero-showcase::after {
+    background:
+      linear-gradient(90deg, rgba(3, 42, 31, .48) 0%, rgba(3, 54, 39, .28) 58%, rgba(3, 54, 39, .12) 100%),
+      linear-gradient(0deg, rgba(3, 42, 31, .30), rgba(3, 42, 31, .10)) !important;
+  }
+}
