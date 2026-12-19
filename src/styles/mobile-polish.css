@@ -434,3 +434,36 @@ img, video, canvas, iframe, svg { max-width: 100%; }
   .mobile-menu-foot { padding-inline: 17px; }
   .mobile-menu-cta { font-size: 9px; padding-inline: 7px; }
 }
+
+
+/* Prevent the mobile drawer wordmark from shrinking or clipping */
+@media (max-width: 700px) {
+  .mobile-menu-brand-row { min-width:0; flex-wrap:nowrap; }
+  .mobile-menu-brand {
+    flex:0 0 auto;
+    min-width:max-content;
+    max-width:none;
+    white-space:nowrap;
+    overflow:visible;
+    gap:9px;
+    font-size:20px;
+  }
+  .mobile-menu-brand > img { flex:0 0 43px; }
+  .mobile-menu-brand > span {
+    display:block;
+    flex:0 0 auto;
+    min-width:max-content;
+    max-width:none;
+    overflow:visible;
+    white-space:nowrap;
+    line-height:1;
+  }
+  .mobile-menu-brand > span > span { display:inline; white-space:nowrap; }
+  .mobile-menu-brand small { display:block; white-space:nowrap; }
+  .mobile-menu-close { flex:0 0 42px; margin-left:auto; }
+}
+@media (max-width: 360px) {
+  .mobile-menu-brand { gap:7px; font-size:18px; }
+  .mobile-menu-brand > img { flex-basis:39px; width:39px; height:39px; }
+  .mobile-menu-close { flex-basis:38px; width:38px; height:38px; }
+}
