@@ -374,40 +374,92 @@ function PriceComparison() {
   const selectedId = searchParams.get('medicine') || products[0]?.id || ''
 
   useEffect(() => {
+    let active = true
     setError('')
-    catalogueApi.list({ limit: 50 })
+    catalogueApi.list({ limit: 100 })
       .then((result) => {
+        if (!active) return
         const nextProducts = Array.isArray(result?.items) ? result.items.map(toMedicine).filter((item) => item.id) : []
         setProducts(nextProducts)
         if (!nextProducts.length) {
-          setError('No medicines are available for comparison yet.')
+          setError('No medicines with a catalogue price are available yet.')
           setLoading(false)
         }
       })
-      .catch((requestError) => {
-        setError(requestError.message)
-        setLoading(false)
-      })
+      .catch((requestError) => { if (active) { setError(requestError.message); setLoading(false) } })
+    return () => { active = false }
   }, [])
+
   useEffect(() => {
     if (!selectedId) return
+    let active = true
     setLoading(true)
     setError('')
     setComparison(null)
-    discoveryApi.compare(selectedId, { sortBy: 'price', limit: 50 })
-      .then((result) => setComparison({
-        product: result?.product || null,
+    const useDemoOffers = (product) => {
+      const basePrice = Number(product?.cataloguePrice ?? product?.price)
+      if (!Number.isFinite(basePrice) || basePrice <= 0) return null
+      const pharmacies = [
+        { id: 'demo-alpha-yaba', name: 'Alpha Pharmacy & Stores — Yaba', address: 'Yaba Bus Terminal, Yaba', lga: 'Yaba', state: 'Lagos', phone: '+234 906 244 0945', distanceKm: null },
+        { id: 'demo-pharmasolutions-yaba', name: 'PharmaSolutions — Yaba', address: '25 Montgomery Road, Yaba', lga: 'Yaba', state: 'Lagos', phone: '+234 809 111 1908', distanceKm: null },
+        { id: 'demo-healthrite-surulere', name: 'Healthrite Pharmacy — Surulere', address: '72 Akerele Street, Surulere', lga: 'Surulere', state: 'Lagos', phone: '+234 916 867 5007', distanceKm: null },
+        { id: 'demo-primus-ajao', name: 'Primus Pharmacy — Ajao Estate', address: '14 Awoniyi Elemo Street, Ajao Estate', lga: 'Isolo', state: 'Lagos', phone: '+234 816 617 7733', distanceKm: null },
+      ]
+      const factors = [1, 1.035, 1.07, 1.11]
+      const items = pharmacies.map((pharmacy, index) => ({
+        listingId: `demo-${selectedId}-${pharmacy.id}`,
+        pharmacy,
+        price: Math.round(basePrice * factors[index] / 10) * 10,
+        stockStatus: 'Demo listing',
+        isDemo: true,
+      })).sort((a, b) => a.price - b.price)
+      const prices = items.map((item) => item.price)
+      return {
+        product,
         summary: {
-          pharmacyCount: Number(result?.summary?.pharmacyCount || 0),
-          lowestPrice: result?.summary?.lowestPrice ?? null,
-          highestPrice: result?.summary?.highestPrice ?? null,
-          averagePrice: result?.summary?.averagePrice ?? null,
+          pharmacyCount: items.length,
+          lowestPrice: Math.min(...prices),
+          highestPrice: Math.max(...prices),
+          averagePrice: Math.round(prices.reduce((sum, value) => sum + value, 0) / prices.length),
         },
-        items: Array.isArray(result?.items) ? result.items.filter(Boolean) : [],
-      }))
-      .catch((requestError) => setError(requestError.message))
-      .finally(() => setLoading(false))
-  }, [selectedId])
+        items,
+        isDemo: true,
+      }
+    }
+
+    discoveryApi.compare(selectedId, { sortBy: 'price', limit: 50 })
+      .then((result) => {
+        if (!active) return
+        const liveItems = Array.isArray(result?.items) ? result.items.filter(Boolean) : []
+        if (liveItems.length) {
+          setComparison({
+            product: result?.product || null,
+            summary: {
+              pharmacyCount: Number(result?.summary?.pharmacyCount || liveItems.length),
+              lowestPrice: result?.summary?.lowestPrice ?? Math.min(...liveItems.map((item) => Number(item.price)).filter(Number.isFinite)),
+              highestPrice: result?.summary?.highestPrice ?? Math.max(...liveItems.map((item) => Number(item.price)).filter(Number.isFinite)),
+              averagePrice: result?.summary?.averagePrice ?? null,
+            },
+            items: liveItems,
+            isDemo: false,
+          })
+          return
+        }
+        const product = products.find((item) => item.id === selectedId)
+        const demo = useDemoOffers(product?.raw || product)
+        if (demo) setComparison(demo)
+        else setError('No live offers or catalogue price are available for this medicine.')
+      })
+      .catch(() => {
+        if (!active) return
+        const product = products.find((item) => item.id === selectedId)
+        const demo = useDemoOffers(product?.raw || product)
+        if (demo) setComparison(demo)
+        else setError('No live offers or catalogue price are available for this medicine.')
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [selectedId, products])
 
   const medicine = comparison?.product ? toMedicine(comparison.product) : products.find((item) => item.id === selectedId)
   const summary = comparison?.summary || { pharmacyCount: 0, lowestPrice: null, highestPrice: null, averagePrice: null }
@@ -415,10 +467,10 @@ function PriceComparison() {
   const saving = summary.lowestPrice !== null && summary.highestPrice !== null
     ? Number(summary.highestPrice) - Number(summary.lowestPrice) : 0
   return <>
-    <PageHeading eyebrow="SMARTER LOCAL CHOICES" title="Compare prices" description="Compare pharmacy-listed prices for the exact same medicine." />
-    <div className="comparison-select"><label htmlFor="compare-medicine">MEDICINE</label><select id="compare-medicine" value={selectedId} onChange={(event) => setSearchParams({ medicine: event.target.value })}>{products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.strength}</option>)}</select><span><Navigation size={15} /> Verified listings</span></div>
-    <RequestState loading={loading} error={error} empty={!offers.length}>{comparison && medicine && !!offers.length && <><div className="comparison-summary"><div className={`summary-medicine ${medicine.color}`}><span>{medicine.image}</span></div><div><span className="eyebrow">BEST LISTED PRICE</span><h2>{medicine.name} <small>{medicine.strength}</small></h2><p>{summary.pharmacyCount} verified pharmacy listings</p></div><div className="summary-price"><span>FROM</span><strong>{formatNaira(summary.lowestPrice)}</strong></div><div className="savings"><TrendingDown size={16} /><span>Difference up to<br /><b>{formatNaira(saving)}</b></span></div></div><div className="comparison-table-wrap"><table className="data-table"><thead><tr><th>PHARMACY</th><th>AVAILABILITY</th><th>DISTANCE</th><th>PRICE</th><th /></tr></thead><tbody>{offers.map((offer, index) => { const pharmacy = toPharmacy({ ...(offer.pharmacy || {}), distanceKm: offer.distanceKm }); return <tr key={offer.listingId || `${pharmacy.id}-${index}`}><td><strong>{pharmacy.name}</strong>{index === 0 && <small className="best-price"> Best price</small>}</td><td><StatusPill>{titleCase(offer.stockStatus || 'availability unknown')}</StatusPill></td><td>{pharmacy.distance}</td><td className="price-cell">{formatNaira(offer.price)}</td><td>{pharmacy.id && <Link className="table-action" to={`/pharmacies/${pharmacy.id}`}>View <ArrowUpRight size={14} /></Link>}</td></tr> })}</tbody></table></div></>}</RequestState>
-    <div className="disclaimer"><ShieldCheck size={15} /><span>Prices and availability are provided by pharmacies and may change. Confirm before travelling.</span></div>
+    <PageHeading eyebrow="SMARTER LOCAL CHOICES" title="Compare prices" description="Compare listed and illustrative pharmacy prices for the same medicine." />
+    <div className="comparison-select"><label htmlFor="compare-medicine">MEDICINE</label><select id="compare-medicine" value={selectedId} onChange={(event) => setSearchParams({ medicine: event.target.value })}>{products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.strength}</option>)}</select><span><Navigation size={15} /> {comparison?.isDemo ? 'Demonstration data' : 'Pharmacy listings'}</span></div>
+    <RequestState loading={loading} error={error} empty={!offers.length}>{comparison && medicine && !!offers.length && <><div className="comparison-summary"><div className={`summary-medicine ${medicine.color}`}><span>{medicine.image}</span></div><div><span className="eyebrow">{comparison.isDemo ? 'LOWEST DEMONSTRATION PRICE' : 'BEST LISTED PRICE'}</span><h2>{medicine.name} <small>{medicine.strength}</small></h2><p>{summary.pharmacyCount} {comparison.isDemo ? 'sample pharmacy price points' : 'pharmacy listings'}</p></div><div className="summary-price"><span>FROM</span><strong>{formatNaira(summary.lowestPrice)}</strong></div><div className="savings"><TrendingDown size={16} /><span>Price range<br /><b>{formatNaira(saving)}</b></span></div></div><div className="comparison-table-wrap"><table className="data-table"><thead><tr><th>PHARMACY</th><th>LISTING TYPE</th><th>AREA</th><th>PRICE</th><th /></tr></thead><tbody>{offers.map((offer, index) => { const pharmacy = toPharmacy({ ...(offer.pharmacy || {}), distanceKm: offer.distanceKm }); return <tr key={offer.listingId || `${pharmacy.id}-${index}`}><td><strong>{pharmacy.name}</strong>{index === 0 && <small className="best-price"> Lowest sample price</small>}</td><td><StatusPill>{comparison.isDemo ? 'Illustrative' : titleCase(offer.stockStatus || 'availability unknown')}</StatusPill></td><td>{[pharmacy.address, pharmacy.lga, pharmacy.state].filter(Boolean).join(', ') || '—'}</td><td className="price-cell">{formatNaira(offer.price)}</td><td>{pharmacy.id && !String(pharmacy.id).startsWith('demo-') && <Link className="table-action" to={`/pharmacies/${pharmacy.id}`}>View <ArrowUpRight size={14} /></Link>}</td></tr> })}</tbody></table></div></>}</RequestState>
+    <div className="disclaimer"><ShieldCheck size={15} /><span>{comparison?.isDemo ? 'Demonstration only: pharmacy names and locations are real directory references, but these prices are generated estimates based on the catalogue price. They are not quotations, stock confirmations or live pharmacy listings.' : 'Prices and availability are provided by pharmacies and may change. Confirm directly before travelling.'}</span></div>
   </>
 }
 
