@@ -372,7 +372,8 @@ function PriceComparison() {
   const [comparison, setComparison] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const selectedId = searchParams.get('medicine') || products[0]?.id || ''
+  const requestedId = searchParams.get('medicine') || ''
+  const selectedId = products.some((item) => item.id === requestedId) ? requestedId : (products[0]?.id || '')
 
   useEffect(() => {
     let active = true
