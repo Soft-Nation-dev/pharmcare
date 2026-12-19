@@ -467,3 +467,118 @@ img, video, canvas, iframe, svg { max-width: 100%; }
   .mobile-menu-brand > img { flex-basis:39px; width:39px; height:39px; }
   .mobile-menu-close { flex-basis:38px; width:38px; height:38px; }
 }
+
+
+/* Edge-docked PharmCare navigation: integrated panel, image header and motion */
+@media (max-width:700px) {
+  .mobile-menu-backdrop {
+    align-items:stretch;
+    justify-content:flex-end;
+    padding:0;
+    background:rgba(5,24,18,.48);
+    backdrop-filter:blur(8px) saturate(.82);
+    animation:menu-backdrop-in .24s ease both;
+  }
+  .mobile-menu-drawer {
+    position:relative;
+    width:min(430px,92vw);
+    height:100dvh;
+    max-height:100dvh;
+    min-height:0;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.72);
+    border-right:0;
+    border-radius:27px 0 0 27px;
+    box-shadow:-22px 0 70px rgba(5,30,21,.28);
+    animation:menu-wall-slide .42s cubic-bezier(.18,.78,.22,1) both;
+    transform-origin:right center;
+  }
+  .mobile-menu-cover {
+    position:relative;
+    isolation:isolate;
+    padding:max(22px,env(safe-area-inset-top)) 24px 39px;
+    border-radius:0 0 50% 50% / 0 0 10% 10%;
+    background:#073e30;
+  }
+  .mobile-menu-cover-art {
+    position:absolute;
+    z-index:-2;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center 42%;
+    opacity:.28;
+    filter:blur(1.5px) saturate(.78);
+    transform:scale(1.04);
+    animation:menu-art-arrive .8s ease both;
+  }
+  .mobile-menu-cover::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    inset:0;
+    border-radius:inherit;
+    background:linear-gradient(115deg,rgba(4,55,40,.94),rgba(5,57,43,.78) 58%,rgba(3,39,31,.9));
+  }
+  .mobile-menu-cover::after { z-index:0; }
+  .mobile-menu-brand-row,.mobile-menu-profile { position:relative; z-index:1; }
+  .mobile-menu-profile { animation:menu-profile-enter .48s .12s both; }
+  .mobile-menu-content {
+    padding:22px 23px 16px;
+    animation:menu-content-enter .42s .08s both;
+  }
+  .mobile-menu-links a {
+    animation:menu-link-enter .38s both;
+    will-change:transform,opacity;
+  }
+  .mobile-menu-links a:nth-child(1) { animation-delay:.08s; }
+  .mobile-menu-links a:nth-child(2) { animation-delay:.12s; }
+  .mobile-menu-links a:nth-child(3) { animation-delay:.16s; }
+  .mobile-menu-links a:nth-child(4) { animation-delay:.20s; }
+  .mobile-menu-links a:nth-child(5) { animation-delay:.24s; }
+  .mobile-menu-links a:nth-child(6) { animation-delay:.28s; }
+  .mobile-menu-links a:active { transform:scale(.985); }
+  .mobile-menu-foot {
+    padding:14px 23px max(18px,env(safe-area-inset-bottom));
+    animation:menu-content-enter .42s .16s both;
+  }
+  .mobile-menu-close { transition:transform .22s ease,background .22s ease; }
+  .mobile-menu-close:hover { transform:rotate(90deg); background:rgba(255,255,255,.18); }
+  .mobile-menu-cta { transition:transform .2s ease,box-shadow .2s ease,background .2s ease; }
+  .mobile-menu-cta:active { transform:translateY(1px) scale(.98); }
+}
+@keyframes menu-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@keyframes menu-wall-slide {
+  from { opacity:.7; transform:translateX(34px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@keyframes menu-art-arrive {
+  from { opacity:0; transform:scale(1.12); }
+  to { opacity:.28; transform:scale(1.04); }
+}
+@keyframes menu-profile-enter {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes menu-content-enter {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes menu-link-enter {
+  from { opacity:0; transform:translateX(13px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@media (max-width:390px) {
+  .mobile-menu-drawer { width:min(390px,94vw); border-radius:23px 0 0 23px; }
+  .mobile-menu-cover { padding-inline:18px; }
+  .mobile-menu-content,.mobile-menu-foot { padding-inline:17px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mobile-menu-backdrop,.mobile-menu-drawer,.mobile-menu-cover-art,
+  .mobile-menu-profile,.mobile-menu-content,.mobile-menu-foot,
+  .mobile-menu-links a { animation:none !important; }
+  .mobile-menu-close,.mobile-menu-cta { transition:none !important; }
+}
