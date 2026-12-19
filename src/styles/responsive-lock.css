@@ -1,0 +1,196 @@
+
+/*
+ * PharmCare responsive layout lock.
+ * Imported after every other stylesheet so mobile hero and directory layout
+ * cannot be unpredictably overridden by earlier legacy media queries.
+ */
+@media (max-width: 700px) {
+  /* Keep the public pages stable while their sections enter the viewport. */
+  .public-hero-shell .customer-hero.reveal-on-scroll,
+  .public-search-shell .directory-hero-panel.reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  /* Overview: the pharmacy artwork is the full-bleed hero background. */
+  .public-home-shell .page-content {
+    padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .public-home-shell .customer-hero {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-height: min(760px, calc(100svh - 94px)) !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+    border-radius: 22px !important;
+    background: #084b39 !important;
+  }
+  .public-home-shell .customer-hero::before,
+  .public-home-shell .customer-hero::after {
+    display: none !important;
+  }
+  .public-home-shell .customer-hero .hero-showcase {
+    position: absolute !important;
+    z-index: 0 !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border-radius: inherit !important;
+    opacity: 1 !important;
+    background: #0b5942 !important;
+    animation: none !important;
+  }
+  .public-home-shell .customer-hero .hero-showcase::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    background: linear-gradient(90deg, rgba(3, 42, 31, .76) 0%, rgba(3, 54, 39, .46) 58%, rgba(3, 54, 39, .18) 100%), linear-gradient(0deg, rgba(3, 42, 31, .42), rgba(3, 42, 31, .08)) !important;
+  }
+  .public-home-shell .customer-hero .hero-pharmacy-art {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    animation: none !important;
+  }
+  .public-home-shell .customer-hero .hero-copy {
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-height: inherit !important;
+    justify-content: center !important;
+    padding: 34px 20px 38px !important;
+    background: transparent !important;
+  }
+
+  /* Find medicine: illustration fills the entire hero, not a small corner. */
+  .public-search-shell .page-content {
+    padding: 8px 9px calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .public-search-shell .medicine-directory-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    gap: 14px !important;
+  }
+  .public-search-shell .directory-hero-panel {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-height: min(690px, calc(100svh - 92px)) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+    border-radius: 20px !important;
+    background: #0a513d !important;
+  }
+  .public-search-shell .directory-hero-panel::before,
+  .public-search-shell .directory-hero-panel::after {
+    display: none !important;
+  }
+  .public-search-shell .directory-hero-art {
+    position: absolute !important;
+    z-index: 0 !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    opacity: 1 !important;
+    background: #0a513d !important;
+    pointer-events: none !important;
+  }
+  .public-search-shell .directory-hero-art::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(90deg, rgba(3, 42, 31, .76) 0%, rgba(3, 54, 39, .45) 62%, rgba(3, 54, 39, .16) 100%), linear-gradient(0deg, rgba(3, 42, 31, .42), rgba(3, 42, 31, .08)) !important;
+  }
+  .public-search-shell .directory-hero-art img {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    animation: none !important;
+  }
+  .public-search-shell .directory-hero-copy {
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: inherit !important;
+    padding: 28px 15px 32px !important;
+    text-align: left !important;
+  }
+  .public-search-shell .directory-hero-copy h1 {
+    max-width: 100% !important;
+    overflow-wrap: normal !important;
+  }
+  .public-search-shell .directory-search.directory-search-refined {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .public-search-shell .directory-quick-searches {
+    max-width: 100% !important;
+  }
+
+  /* Give the search results and filters more usable horizontal room.
+     Child controls/cards retain their existing dimensions and styling. */
+  .public-search-shell .directory-results-panel {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 15px 11px !important;
+  }
+  .public-search-shell .directory-results-head,
+  .public-search-shell .directory-toolbar,
+  .public-search-shell .directory-skeleton-grid,
+  .public-search-shell .directory-medicine-grid {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .public-home-shell .customer-hero .hero-copy {
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+  }
+  .public-search-shell .directory-hero-copy {
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+  }
+  .public-search-shell .directory-results-panel {
+    padding-right: 9px !important;
+    padding-left: 9px !important;
+  }
+}
