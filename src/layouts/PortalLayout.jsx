@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Bell, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Search, Settings, Shield, Users, X } from 'lucide-react'
+import { Activity, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Search, Settings, Shield, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { initialsFor } from '../utils/format.js'
 
@@ -143,7 +143,7 @@ export default function PortalLayout() {
         {role !== 'customer' && <header className="topbar">
           <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="pharmcare-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
-          <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span>{user && <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /></button>}<span className="topbar-avatar">{initials}</span></div>
+          <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span><span className="topbar-avatar">{initials}</span></div>
         </header>}
         <main className="page-content page-transition"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
