@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Bell, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Pill, Search, Settings, Shield, Users, X } from 'lucide-react'
+import { Activity, Bell, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Search, Settings, Shield, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { initialsFor } from '../utils/format.js'
 
