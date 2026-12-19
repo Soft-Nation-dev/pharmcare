@@ -430,3 +430,30 @@
       linear-gradient(0deg, rgba(3, 42, 31, .30), rgba(3, 42, 31, .10)) !important;
   }
 }
+
+
+/* True edge-to-edge mobile canvas for the public landing and medicine search
+   pages. Remove parent gutters as well as the hero's own outer margin. */
+@media (max-width: 700px) {
+  .public-home-shell .page-content,
+  .public-search-shell .page-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+  .public-home-shell .customer-hero,
+  .public-search-shell .directory-hero-panel {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 0 22px 22px !important;
+  }
+  .public-search-shell .medicine-directory-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+}
