@@ -111,7 +111,7 @@ export const intelligenceApi = {
 
 
 const catalogueReviewHold = new Set([2, 15, 45, 67, 72])
-const visibleCatalogue = medicationCatalogue.filter((item) => item.brandName?.trim() && item.genericName?.trim() && !catalogueReviewHold.has(item.catalogueNumber))
+const visibleCatalogue = medicationCatalogue.filter((item) => item.brandName?.trim() && item.genericName?.trim() && !catalogueReviewHold.has(item.catalogueNumber) && item.imagePath?.trim() && Number.isFinite(Number(item.cataloguePrice)) && Number(item.cataloguePrice) > 0)
 const catalogueMatches = (item, query = '') => {
   const needle = query.trim().toLowerCase()
   return !needle || [item.brandName, item.genericName, item.category, item.strength, item.dosageForm, item.manufacturer]
@@ -136,10 +136,13 @@ export const catalogueApi = {
     return Promise.resolve({ items, pagination: { total: matches.length, limit, page, pages: Math.ceil(matches.length / limit) }, source: 'catalogue' })
   },
   search: (query = {}) => {
-    const items = visibleCatalogue.filter((item) =>
+    const matches = visibleCatalogue.filter((item) =>
       catalogueMatches(item, query.q || '') && catalogueClassMatches(item, query.prescriptionClass || '')
-    ).slice(0, Math.max(1, Number(query.limit) || 20))
-    return Promise.resolve({ items, pagination: { total: items.length, limit: Number(query.limit) || 20, page: 1, pages: 1 }, source: 'catalogue' })
+    )
+    const limit = Math.max(1, Number(query.limit) || 8)
+    const page = Math.max(1, Number(query.page) || 1)
+    const items = matches.slice((page - 1) * limit, page * limit)
+    return Promise.resolve({ items, pagination: { total: matches.length, limit, page, pages: Math.ceil(matches.length / limit) }, source: 'catalogue' })
   },
   get: (id) => {
     const item = visibleCatalogue.find((entry) => entry.catalogueId === String(id) || String(entry.catalogueNumber) === String(id))
