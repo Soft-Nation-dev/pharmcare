@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, Pill, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, ShieldCheck } from 'lucide-react'
 import { authApi } from '../services/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
