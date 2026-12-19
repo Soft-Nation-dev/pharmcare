@@ -166,7 +166,7 @@ export default function AuthPage({ page }) {
             <form className="login-revival-form" onSubmit={submit}>
               <label><span>Email address</span><div className="login-input-shell"><Mail size={18} /><input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></div></label>
               <label><span>Password</span><div className="login-input-shell"><LockKeyhole size={18} /><input name="password" required type={showPassword ? 'text' : 'password'} autoComplete="current-password" minLength="8" placeholder="Enter your password" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
-              <div className="login-form-meta"><label><input type="checkbox" name="remember" /> Keep me signed in</label><Link to="/forgot-password">Forgot password?</Link></div>
+              <div className="login-form-meta"><Link to="/forgot-password">Forgot password?</Link></div>
               <button disabled={busy} type="submit" className="login-submit">{busy ? <><span className="button-loader" /> Signing you in…</> : <>Sign in <ArrowRight size={18} /></>}</button>
             </form>
             <div className="login-divider"><span />NEW HERE?<span /></div>
@@ -215,7 +215,7 @@ export default function AuthPage({ page }) {
           {!isPharmacyAuth && page !== 'admin-login' && !isVerification && <div className="auth-switch">{page === 'login' ? <>New to PharmCare? <Link to="/signup">Create an account</Link></> : <>Already have an account? <Link to="/login">Sign in</Link></>}</div>}
           {!isPharmacyAuth && !isVerification && <div className="auth-portals"><span>Looking for a different space?</span><Link to="/pharmacy/login">Pharmacy portal</Link><Link to="/admin/login">Admin sign in</Link></div>}
         </div>
-        <footer className="auth-footer">© 2026 PharmCare <span>Privacy</span><span>Help centre</span></footer>
+        <footer className="auth-footer">© 2026 PharmCare <span>Secure account access</span></footer>
       </section>
     </main>
   )
