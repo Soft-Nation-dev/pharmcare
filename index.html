@@ -8,6 +8,19 @@
     <meta name="description" content="Find trusted neighborhood pharmacies, check medicine availability, and compare local prices with PharmCare." />
     <title>PharmCare | Local care, made easier</title>
     <script>
+      window.addEventListener('error', function retryStaleDeploymentAsset(event) {
+        const element = event.target;
+        if (!element || !['SCRIPT', 'LINK'].includes(element.tagName)) return;
+        const retryKey = 'pharmcare-asset-retry';
+        if (sessionStorage.getItem(retryKey)) return;
+        sessionStorage.setItem(retryKey, '1');
+        const url = new URL(window.location.href);
+        url.searchParams.set('refresh', Date.now().toString());
+        window.location.replace(url.toString());
+      }, true);
+      window.addEventListener('load', function clearAssetRetry() {
+        sessionStorage.removeItem('pharmcare-asset-retry');
+      }, { once: true });
       (function restoreGitHubPagesRoute(location) {
         if (location.search.startsWith('?/')) {
           const route = location.search

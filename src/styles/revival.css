@@ -1725,6 +1725,7 @@ body {
 .login-card-heading h2 { margin: 11px 0 9px; color: #fff; font-family: var(--serif); font-size: clamp(37px, 3.5vw, 50px); line-height: .94; letter-spacing: -1.3px; }
 .login-card-heading p { margin: 0 0 28px; color: rgba(235, 244, 234, .54); font-size: 11px; }
 .login-error { position: relative; z-index: 1; margin: 0 0 14px; padding: 11px 13px; border: 1px solid rgba(255, 149, 125, .24); border-radius: 10px; background: rgba(141, 51, 36, .18); color: #ffd7cc; font-size: 10px; line-height: 1.5; }
+.login-notice { position: relative; z-index: 1; margin: 0 0 14px; padding: 11px 13px; border: 1px solid rgba(126, 211, 158, .25); border-radius: 10px; background: rgba(69, 153, 102, .14); color: #c8f1d6; font-size: 10px; line-height: 1.5; }
 .login-revival-form { position: relative; z-index: 1; display: grid; gap: 18px; }
 .login-revival-form > label,
 .login-name-grid > label { display: grid; gap: 8px; color: rgba(244, 249, 242, .78); font-size: 10px; font-weight: 700; }
@@ -1798,6 +1799,13 @@ body {
 .signup-success h3 { margin: 5px 0 0; color: #fff; font-family: var(--serif); font-size: 32px; }
 .signup-success p { margin: 0 0 9px; color: rgba(235,244,234,.62); font-size: 11px; line-height: 1.65; }
 .signup-success .login-submit { width: 100%; }
+.signup-recovery { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: -3px 0 15px; }
+.signup-recovery a,
+.signup-recovery button { min-height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(151, 218, 174, .25); border-radius: 11px; background: rgba(238, 249, 240, .07); color: #bce9cb; font-size: 10px; font-weight: 750; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.signup-recovery button { font-family: inherit; cursor: pointer; }
+.signup-recovery a:hover,
+.signup-recovery button:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(151,218,174,.5); background: rgba(238,249,240,.12); }
+.signup-recovery button:disabled { opacity: .65; cursor: wait; }
 
 @keyframes login-bar-drift { to { transform: rotate(34deg) translateY(35px); opacity: .55; } }
 @keyframes login-copy-in { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: translateX(0); } }
@@ -1826,6 +1834,7 @@ body {
   .login-card-heading h2 { font-size: 38px; }
   .login-name-grid { grid-template-columns: 1fr; }
   .signup-revival-screen { padding-top: 98px; }
+  .signup-recovery { grid-template-columns: 1fr; }
 }
 
 /* Route, scroll and loading motion system */

@@ -36,6 +36,14 @@ jobs:
         env:
           VITE_BASE_PATH: /pharmcare/
 
+      - name: Add GitHub Pages entry points
+        shell: bash
+        run: |
+          for route in signup login forgot-password verify-email reset-password pharmacy/register pharmacy/login admin/login medicines price-comparison pharmacies; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

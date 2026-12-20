@@ -28,6 +28,8 @@ export default function AuthPage({ page }) {
   const [busy, setBusy] = useState(false)
   const [complete, setComplete] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [registrationEmail, setRegistrationEmail] = useState('')
+  const [recoveryBusy, setRecoveryBusy] = useState(false)
   const isSplash = page === 'splash'
   const isWelcome = page === 'welcome'
   const isRegister = page === 'signup' || page === 'pharmacy-register'
@@ -63,6 +65,10 @@ export default function AuthPage({ page }) {
     setNotice('')
     setBusy(true)
     const form = new FormData(event.currentTarget)
+    const submittedRegistrationEmail = isRegister
+      ? String(form.get('email') || '').trim().toLowerCase()
+      : ''
+    if (isRegister) setRegistrationEmail('')
 
     try {
       if (page === 'forgot') {
@@ -99,7 +105,7 @@ export default function AuthPage({ page }) {
         const result = await authApi.register({
           firstName: String(form.get('firstName') || ''),
           lastName: String(form.get('lastName') || ''),
-          email: String(form.get('email') || ''),
+          email: submittedRegistrationEmail,
           phoneNumber: String(form.get('phoneNumber') || ''),
           password,
           accountType: page === 'pharmacy-register' ? 'pharmacy' : 'customer',
@@ -123,9 +129,31 @@ export default function AuthPage({ page }) {
       }
       navigate(location.state?.from || destinationFor(result.user.role), { replace: true })
     } catch (requestError) {
-      setError(requestError.message)
+      if (isRegister && requestError.status === 409) {
+        setRegistrationEmail(submittedRegistrationEmail)
+        setError('This email already has a PharmCare account. Sign in if it is verified, or request a fresh verification link below.')
+      } else {
+        setError(requestError.message)
+      }
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function resendSignupVerification() {
+    if (!registrationEmail) return
+    setRecoveryBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await authApi.resendVerification(registrationEmail)
+      setNotice(result.emailSent
+        ? 'A fresh verification link has been sent. Check your inbox and spam folder.'
+        : 'We could not send a verification email. If this account is already verified, continue to sign in.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setRecoveryBusy(false)
     }
   }
 
@@ -170,6 +198,8 @@ export default function AuthPage({ page }) {
           <div className="login-glass-card">
             <div className="login-card-heading"><span>{isSignup ? 'CREATE ACCOUNT' : 'SIGN IN'}</span><h2>{isSignup ? <>Your local care,<br />beautifully connected.</> : <>Your care,<br />one login away.</>}</h2><p>{isSignup ? 'A few details and you are ready to begin.' : 'Enter your account details to continue.'}</p></div>
             {error && <p className="login-error" role="alert">{error}</p>}
+            {notice && !complete && <p className="login-notice" role="status">{notice}</p>}
+            {isSignup && registrationEmail && error && <div className="signup-recovery"><Link to="/login">Sign in instead</Link><button type="button" disabled={recoveryBusy} onClick={resendSignupVerification}>{recoveryBusy ? 'Sending…' : 'Resend verification'}</button></div>}
             {complete ? <div className="signup-success"><span><Check size={22} /></span><h3>Account created.</h3><p>{notice}</p><Link className="login-submit" to="/login">Continue to sign in <ArrowRight size={18} /></Link></div> : <form className="login-revival-form" onSubmit={submit}>
               {isSignup && <div className="login-name-grid"><label><span>First name</span><div className="login-input-shell"><UserRound size={17} /><input name="firstName" required minLength="2" autoComplete="given-name" placeholder="First name" /></div></label><label><span>Last name</span><div className="login-input-shell"><UserRound size={17} /><input name="lastName" required minLength="2" autoComplete="family-name" placeholder="Last name" /></div></label></div>}
               <label><span>Email address</span><div className="login-input-shell"><Mail size={18} /><input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></div></label>
