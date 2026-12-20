@@ -37,8 +37,11 @@ export async function apiRequest(path, { method = 'GET', query, body, token, sig
 
     const payload = await response.json().catch(() => null)
     if (!response.ok || payload?.success === false) {
+      const validationMessage = Array.isArray(payload?.errors)
+        ? payload.errors.map((item) => item?.message).filter(Boolean).join(' ')
+        : ''
       throw new ApiError(
-        payload?.message || `Request failed with status ${response.status}`,
+        validationMessage || payload?.message || `Request failed with status ${response.status}`,
         response.status,
         payload?.errors || payload?.data || null,
       )

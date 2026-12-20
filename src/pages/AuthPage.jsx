@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, MapPin, Phone, ShieldCheck, UserRound } from 'lucide-react'
 import { authApi } from '../services/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -90,12 +90,18 @@ export default function AuthPage({ page }) {
       }
 
       if (isRegister) {
+        const password = String(form.get('password') || '')
+        const confirmation = String(form.get('confirmation') || '')
+        if (confirmation && password !== confirmation) {
+          setError('The passwords do not match.')
+          return
+        }
         const result = await authApi.register({
           firstName: String(form.get('firstName') || ''),
           lastName: String(form.get('lastName') || ''),
           email: String(form.get('email') || ''),
           phoneNumber: String(form.get('phoneNumber') || ''),
-          password: String(form.get('password') || ''),
+          password,
           accountType: page === 'pharmacy-register' ? 'pharmacy' : 'customer',
         })
         setNotice(result.emailSent === false
@@ -140,9 +146,10 @@ export default function AuthPage({ page }) {
     )
   }
 
-  if (page === 'login') {
+  if (page === 'login' || page === 'signup') {
+    const isSignup = page === 'signup'
     return (
-      <main className="login-revival-screen">
+      <main className={`login-revival-screen ${isSignup ? 'signup-revival-screen' : ''}`}>
         <div className="login-atmosphere" aria-hidden="true"><span /><span /><span /><span /></div>
         <Link className="login-brand" to="/" aria-label="PharmCare home">
           <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
@@ -150,27 +157,29 @@ export default function AuthPage({ page }) {
         </Link>
 
         <section className="login-welcome-panel">
-          <span className="login-kicker"><MapPin size={15} /> CARE ACROSS NIGERIA</span>
-          <h1>Welcome<br />back.</h1>
+          <span className="login-kicker"><MapPin size={15} /> {isSignup ? 'JOIN THE CARE NETWORK' : 'CARE ACROSS NIGERIA'}</span>
+          <h1>{isSignup ? <>Care starts<br />here.</> : <>Welcome<br />back.</>}</h1>
           <div className="login-rule" />
-          <p>Search medicine, compare real local prices and stay connected to verified pharmacies near you.</p>
+          <p>{isSignup ? 'Create one account to discover medicine, compare naira prices and keep verified pharmacies within reach.' : 'Search medicine, compare real local prices and stay connected to verified pharmacies near you.'}</p>
           <Link className="login-learn-link" to="/medicines">Explore PharmCare <ArrowRight size={17} /></Link>
-          <div className="login-trust-note"><ShieldCheck size={17} /><span><strong>Secure access</strong><small>Your health search stays private.</small></span></div>
+          <div className="login-trust-note"><ShieldCheck size={17} /><span><strong>{isSignup ? 'Free to join' : 'Secure access'}</strong><small>{isSignup ? 'Made for everyday care in Nigeria.' : 'Your health search stays private.'}</small></span></div>
         </section>
 
         <section className="login-card-wrap">
           <Link to="/" className="login-back-link"><ArrowLeft size={15} /> Back home</Link>
           <div className="login-glass-card">
-            <div className="login-card-heading"><span>SIGN IN</span><h2>Your care,<br />one login away.</h2><p>Enter your account details to continue.</p></div>
+            <div className="login-card-heading"><span>{isSignup ? 'CREATE ACCOUNT' : 'SIGN IN'}</span><h2>{isSignup ? <>Your local care,<br />beautifully connected.</> : <>Your care,<br />one login away.</>}</h2><p>{isSignup ? 'A few details and you are ready to begin.' : 'Enter your account details to continue.'}</p></div>
             {error && <p className="login-error" role="alert">{error}</p>}
-            <form className="login-revival-form" onSubmit={submit}>
+            {complete ? <div className="signup-success"><span><Check size={22} /></span><h3>Account created.</h3><p>{notice}</p><Link className="login-submit" to="/login">Continue to sign in <ArrowRight size={18} /></Link></div> : <form className="login-revival-form" onSubmit={submit}>
+              {isSignup && <div className="login-name-grid"><label><span>First name</span><div className="login-input-shell"><UserRound size={17} /><input name="firstName" required minLength="2" autoComplete="given-name" placeholder="First name" /></div></label><label><span>Last name</span><div className="login-input-shell"><UserRound size={17} /><input name="lastName" required minLength="2" autoComplete="family-name" placeholder="Last name" /></div></label></div>}
               <label><span>Email address</span><div className="login-input-shell"><Mail size={18} /><input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></div></label>
-              <label><span>Password</span><div className="login-input-shell"><LockKeyhole size={18} /><input name="password" required type={showPassword ? 'text' : 'password'} autoComplete="current-password" minLength="8" placeholder="Enter your password" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
-              <div className="login-form-meta"><Link to="/forgot-password">Forgot password?</Link></div>
-              <button disabled={busy} type="submit" className="login-submit">{busy ? <><span className="button-loader" /> Signing you in…</> : <>Sign in <ArrowRight size={18} /></>}</button>
-            </form>
-            <div className="login-divider"><span />NEW HERE?<span /></div>
-            <p className="login-signup">Create an account to save searches and get closer to care. <Link to="/signup">Sign up</Link></p>
+              {isSignup && <label><span>Phone number</span><div className="login-input-shell"><Phone size={18} /><input name="phoneNumber" required type="tel" autoComplete="tel" placeholder="+234 801 234 5678" /></div></label>}
+              <label><span>Password</span><div className="login-input-shell"><LockKeyhole size={18} /><input name="password" required type={showPassword ? 'text' : 'password'} autoComplete={isSignup ? 'new-password' : 'current-password'} minLength="8" placeholder={isSignup ? 'At least 8 characters' : 'Enter your password'} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
+              {isSignup && <label><span>Confirm password</span><div className="login-input-shell"><LockKeyhole size={18} /><input name="confirmation" required type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength="8" placeholder="Enter it again" /></div></label>}
+              {!isSignup && <div className="login-form-meta"><Link to="/forgot-password">Forgot password?</Link></div>}
+              <button disabled={busy} type="submit" className="login-submit">{busy ? <><span className="button-loader" /> {isSignup ? 'Creating your account…' : 'Signing you in…'}</> : <>{isSignup ? 'Create account' : 'Sign in'} <ArrowRight size={18} /></>}</button>
+            </form>}
+            {!complete && <><div className="login-divider"><span />{isSignup ? 'ALREADY WITH US?' : 'NEW HERE?'}<span /></div><p className="login-signup">{isSignup ? <>Already have your PharmCare account? <Link to="/login">Sign in</Link></> : <>Create an account to save searches and get closer to care. <Link to="/signup">Sign up</Link></>}</p></>}
             <div className="login-portal-links"><Link to="/pharmacy/login">Pharmacy portal</Link><Link to="/admin/login">Admin access</Link></div>
           </div>
         </section>
