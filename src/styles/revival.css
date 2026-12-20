@@ -1928,6 +1928,10 @@ body {
 .profile-card-intro > span { width: 47px; height: 47px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 15px; background: #e1eee0; color: #237756; }
 .profile-card-intro h2 { margin: 0 0 4px; color: #1c4537; font-family: var(--serif); font-size: 25px; }
 .profile-card-intro p { margin: 0; color: #75837b; font-size: 10px; line-height: 1.55; }
+.profile-verification-note { margin: -7px 0 25px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid rgba(162, 120, 38, .2); border-radius: 13px; background: linear-gradient(135deg, rgba(251, 244, 217, .78), rgba(240, 246, 228, .72)); color: #5f5945; }
+.profile-verification-note > span { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px; background: rgba(255,255,255,.65); color: #8b6a28; }
+.profile-verification-note strong { display: block; margin-bottom: 3px; color: #51472f; font-size: 10px; }
+.profile-verification-note p { margin: 0; font-size: 9px; line-height: 1.55; }
 .profile-settings-card .form-grid { gap: 18px; }
 .profile-settings-card .form-grid label { gap: 8px; color: #5f7167; font-size: 10px; }
 .profile-settings-card .form-grid input { height: 50px; padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,.8); font-size: 12px; }

@@ -102,7 +102,9 @@ export default function PortalLayout() {
   useEffect(() => {
     if (!location.state?.signedIn) return undefined
     const firstName = location.state.firstName || user?.firstName || 'there'
-    setWelcomeMessage(`Welcome back, ${firstName}. Your PharmCare account is ready.`)
+    setWelcomeMessage(location.state.accountCreated
+      ? `Welcome, ${firstName}. Your new account is active and ready to use.`
+      : `Welcome back, ${firstName}. Your PharmCare account is ready.`)
     const timer = window.setTimeout(() => {
       setWelcomeMessage('')
       navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true, state: null })

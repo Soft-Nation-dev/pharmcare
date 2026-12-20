@@ -8,7 +8,7 @@ const copy = {
   login: { title: 'Welcome back', text: 'Sign in to find trusted local care.', submit: 'Sign in' },
   signup: { title: 'Care starts here', text: 'Create your free account to compare medicine prices across Nigeria.', submit: 'Create account' },
   'pharmacy-login': { title: 'Your pharmacy, connected', text: 'Sign in to manage your listing and inventory.', submit: 'Sign in to portal' },
-  'pharmacy-register': { title: 'Join the care network', text: 'Create a pharmacy-partner account. You will submit your PCN details after verification.', submit: 'Create pharmacy account' },
+  'pharmacy-register': { title: 'Join the care network', text: 'Create a pharmacy-partner account, then submit your PCN details for listing review.', submit: 'Create pharmacy account' },
   'admin-login': { title: 'Admin sign in', text: 'Access the PharmCare operations console.', submit: 'Sign in securely' },
   forgot: { title: 'Reset your password', text: 'Enter your account email and we will send a secure reset link.', submit: 'Send reset link' },
   reset: { title: 'Choose a new password', text: 'Enter a new password for your PharmCare account.', submit: 'Save new password' },
@@ -28,8 +28,6 @@ export default function AuthPage({ page }) {
   const [busy, setBusy] = useState(page === 'verify-email')
   const [complete, setComplete] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [registrationEmail, setRegistrationEmail] = useState('')
-  const [recoveryBusy, setRecoveryBusy] = useState(false)
   const isSplash = page === 'splash'
   const isWelcome = page === 'welcome'
   const isRegister = page === 'signup' || page === 'pharmacy-register'
@@ -75,8 +73,6 @@ export default function AuthPage({ page }) {
     const submittedRegistrationEmail = isRegister
       ? String(form.get('email') || '').trim().toLowerCase()
       : ''
-    if (isRegister) setRegistrationEmail('')
-
     try {
       if (page === 'forgot') {
         await authApi.forgotPassword(String(form.get('email') || ''))
@@ -109,7 +105,7 @@ export default function AuthPage({ page }) {
           setError('The passwords do not match.')
           return
         }
-        const result = await authApi.register({
+        await authApi.register({
           firstName: String(form.get('firstName') || ''),
           lastName: String(form.get('lastName') || ''),
           email: submittedRegistrationEmail,
@@ -117,9 +113,15 @@ export default function AuthPage({ page }) {
           password,
           accountType: page === 'pharmacy-register' ? 'pharmacy' : 'customer',
         })
-        setNotice(result.emailSent === false
-          ? 'Your account was created, but the verification email could not be delivered. Use the resend option.'
-          : 'Account created. Check your inbox and verify your email before signing in.')
+        if (page === 'signup') {
+          const result = await login({ email: submittedRegistrationEmail, password })
+          navigate('/', {
+            replace: true,
+            state: { signedIn: true, accountCreated: true, firstName: result.user.firstName },
+          })
+          return
+        }
+        setNotice('Your partner account is ready. Sign in to continue with pharmacy onboarding.')
         setComplete(true)
         return
       }
@@ -140,8 +142,7 @@ export default function AuthPage({ page }) {
       })
     } catch (requestError) {
       if (isRegister && requestError.status === 409) {
-        setRegistrationEmail(submittedRegistrationEmail)
-        setError('This email already has a PharmCare account. Sign in if it is verified, or request a fresh verification link below.')
+        setError('This email already has a PharmCare account. Sign in with your password or use account recovery.')
       } else {
         setError(requestError.message)
       }
@@ -155,23 +156,6 @@ export default function AuthPage({ page }) {
       replace: true,
       state: { emailVerified: true },
     })
-  }
-
-  async function resendSignupVerification() {
-    if (!registrationEmail) return
-    setRecoveryBusy(true)
-    setError('')
-    setNotice('')
-    try {
-      const result = await authApi.resendVerification(registrationEmail)
-      setNotice(result.emailSent
-        ? 'A fresh verification link has been sent. Check your inbox and spam folder.'
-        : 'We could not send a verification email. If this account is already verified, continue to sign in.')
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setRecoveryBusy(false)
-    }
   }
 
   if (isSplash || isWelcome) {
@@ -272,7 +256,7 @@ export default function AuthPage({ page }) {
             <div className="login-card-heading"><span>{presentation.cardLabel}</span><h2>{presentation.cardTitle}</h2><p>{presentation.cardCopy}</p></div>
             {error && !isVerification && <p className="login-error" role="alert">{error}</p>}
             {notice && !complete && !isVerification && <p className="login-notice" role="status">{notice}</p>}
-            {isSignup && registrationEmail && error && <div className="signup-recovery"><Link to="/login">Sign in instead</Link><button type="button" disabled={recoveryBusy} onClick={resendSignupVerification}>{recoveryBusy ? 'Sending…' : 'Resend verification'}</button></div>}
+            {isSignup && error && <div className="signup-recovery"><Link to="/login">Sign in instead</Link><Link to="/forgot-password">Recover account</Link></div>}
             {isVerification ? <div className={`auth-flow-status ${busy ? 'is-busy' : error ? 'has-error' : 'is-complete'}`} role="status">
               <span>{busy ? <LoaderCircle size={25} /> : error ? <KeyRound size={24} /> : <Check size={24} />}</span>
               <h3>{busy ? 'Checking your link…' : error ? 'We could not verify this link.' : 'Email verified.'}</h3>
