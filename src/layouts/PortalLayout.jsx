@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Boxes, Building2, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Search, Settings, Shield, Users, X } from 'lucide-react'
+import { Activity, Boxes, Building2, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Search, Settings, Shield, UserRound, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { initialsFor } from '../utils/format.js'
 
@@ -31,10 +31,13 @@ const roleTitles = { customer: 'Customer space', pharmacy: 'Pharmacy portal', ad
 const publicNavigation = navigation.customer.filter(({ path }) => path !== '/profile')
 
 export default function PortalLayout() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const navigate = useNavigate()
   const { user, logout: clearSession } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const [welcomeMessage, setWelcomeMessage] = useState('')
   const role = pathname.startsWith('/admin') ? 'admin' : pathname.startsWith('/pharmacy') ? 'pharmacy' : 'customer'
   const isPublicHome = role === 'customer' && pathname === '/'
   const isMedicineSearch = role === 'customer' && (pathname === '/medicines' || pathname === '/search-results')
@@ -92,7 +95,31 @@ export default function PortalLayout() {
     }
   }, [menuOpen])
 
+  useEffect(() => {
+    setAccountMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!location.state?.signedIn) return undefined
+    const firstName = location.state.firstName || user?.firstName || 'there'
+    setWelcomeMessage(`Welcome back, ${firstName}. Your PharmCare account is ready.`)
+    const timer = window.setTimeout(() => {
+      setWelcomeMessage('')
+      navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true, state: null })
+    }, 5200)
+    return () => {
+      window.clearTimeout(timer)
+      setWelcomeMessage('')
+    }
+  }, [location.hash, location.pathname, location.search, location.state, navigate, user?.firstName])
+
+  function dismissWelcome() {
+    setWelcomeMessage('')
+    navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true, state: null })
+  }
+
   function logout() {
+    setAccountMenuOpen(false)
     clearSession()
     navigate(role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login', { replace: true })
   }
@@ -100,6 +127,7 @@ export default function PortalLayout() {
   return (
     <div className={`app-shell ${role === 'customer' ? 'public-shell' : ''} ${isPublicImmersivePage ? 'public-hero-shell' : ''} ${isPublicHome ? 'public-home-shell' : ''} ${isMedicineSearch ? 'public-search-shell' : ''} ${isPharmacyMap ? 'public-map-shell' : ''}`}>
       <span key={pathname} className="route-progress" aria-hidden="true" />
+      {welcomeMessage && <div className="account-welcome-toast" role="status"><span><CheckCircle2 size={20} /></span><div><strong>Signed in successfully</strong><small>{welcomeMessage}</small></div><button type="button" aria-label="Dismiss welcome message" onClick={dismissWelcome}><X size={16} /></button></div>}
       {role !== 'customer' && <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
           <span className="brand-symbol"><img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" /></span>
@@ -134,7 +162,10 @@ export default function PortalLayout() {
         </nav>
         <div className="public-actions">
           <span className="public-location"><MapPin size={15} /> Nigeria</span>
-          <Link className="button public-account" to={user ? '/profile' : '/login'}>{user ? displayName : 'Sign in'}</Link>
+          {user ? <div className="public-account-wrap" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setAccountMenuOpen(false) }}>
+            <button className="button public-account public-account-user" type="button" aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen((open) => !open)}><span className="public-account-avatar">{initials}</span><span className="public-account-copy"><small>MY ACCOUNT</small><strong>{user.firstName || displayName}</strong></span><ChevronDown size={15} /></button>
+            {accountMenuOpen && <div className="public-account-menu" role="menu"><div className="public-account-identity"><span>{initials}</span><div><strong>{displayName}</strong><small>{user.email}</small></div></div><Link to="/profile" role="menuitem"><UserRound size={16} /> Profile & settings</Link><button type="button" role="menuitem" onClick={logout}><LogOut size={16} /> Sign out</button></div>}
+          </div> : <Link className="button public-account" to="/login">Sign in</Link>}
           <button className="icon-button public-menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="pharmcare-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
         </div>
       </header>}

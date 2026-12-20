@@ -1,10 +1,10 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Activity, ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Minus, Navigation, Phone, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, WifiOff } from 'lucide-react'
+import { Activity, ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, LoaderCircle, LocateFixed, MapPin, Minus, Navigation, Phone, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingDown, UserRound, WifiOff } from 'lucide-react'
 import { catalogueApi, discoveryApi, userApi } from '../../services/api.js'
 import { toMedicine, toPharmacy } from '../../services/adapters.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { formatNaira, titleCase } from '../../utils/format.js'
+import { formatNaira, initialsFor, titleCase } from '../../utils/format.js'
 import { lagosPharmacies } from '../../data/lagosPharmacies.js'
 import { CheckItem, EmptyState, MedicineTile, PageHeading, PharmacyMark, SectionHeading, StatusPill, VerifiedMark } from '../../components/UI.jsx'
 
@@ -34,6 +34,7 @@ function PharmacyCard({ pharmacy }) {
 
 function HomePage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [query, setQuery] = useState('')
   const [medicines, setMedicines] = useState([])
   const [pharmacies, setPharmacies] = useState([])
@@ -115,6 +116,7 @@ function HomePage() {
             <img src={`${import.meta.env.BASE_URL}pharmcare-mark.svg`} alt="" />
             <span><strong>pharm<span>care</span></strong></span>
           </Link>
+          {user && <div className="hero-member-greeting"><CircleCheck size={16} /><span>Welcome back, <strong>{user.firstName}</strong></span><Link to="/profile">My account <ArrowRight size={14} /></Link></div>}
           <h1>Your local pharmacy,<br /><em>beautifully connected.</em></h1>
           <div className="hero-search-stage" onFocus={() => setSearchOpen(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}>
             <form className={`hero-search ${searching ? 'is-searching' : ''}`} onSubmit={search} role="search">
@@ -680,15 +682,25 @@ function ProfilePage() {
   const [profile, setProfile] = useState(user)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  useEffect(() => setProfile(user), [user])
   async function submit(event) {
     event.preventDefault()
+    setSaving(true)
+    setNotice('')
+    setError('')
     try {
       await userApi.updateMe(token, { firstName: profile.firstName, lastName: profile.lastName, phoneNumber: profile.phoneNumber || '' })
       await refreshUser()
       setNotice('Your profile has been updated.')
-    } catch (requestError) { setError(requestError.message) }
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setSaving(false)
+    }
   }
-  return <><PageHeading eyebrow="ACCOUNT SETTINGS" title="Your profile" description="Keep your PharmCare contact details current." /><form className="settings-form" onSubmit={submit}><SectionHeading title="Personal information" /><div className="form-grid"><label>First name<input value={profile?.firstName || ''} onChange={(event) => setProfile({ ...profile, firstName: event.target.value })} required /></label><label>Last name<input value={profile?.lastName || ''} onChange={(event) => setProfile({ ...profile, lastName: event.target.value })} required /></label><label>Email address<input value={profile?.email || ''} disabled /></label><label>Phone number<input value={profile?.phoneNumber || ''} onChange={(event) => setProfile({ ...profile, phoneNumber: event.target.value })} placeholder="+234 801 234 5678" /></label></div>{error && <p className="form-success" role="alert">{error}</p>}{notice && <p className="form-success" role="status">{notice}</p>}<button className="button primary">Save changes</button></form></>
+  const displayName = `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim()
+  return <><PageHeading eyebrow="MY PHARMCARE" title={`Good to see you${profile?.firstName ? `, ${profile.firstName}` : ''}.`} description="Manage the details that travel with your PharmCare account." /><div className="profile-layout profile-hub"><aside className="profile-summary profile-summary-revival"><div className="profile-avatar">{initialsFor(displayName)}</div><h2>{displayName}</h2><p>{profile?.email}</p><StatusPill>Verified account</StatusPill><div className="profile-summary-rule" /><nav aria-label="Account shortcuts"><Link to="/medicines"><Search size={16} /><span>Find medicine</span><ChevronRight size={15} /></Link><Link to="/price-comparison"><TrendingDown size={16} /><span>Compare prices</span><ChevronRight size={15} /></Link><Link to="/pharmacies"><MapPin size={16} /><span>Nearby pharmacies</span><ChevronRight size={15} /></Link></nav></aside><form className="settings-form profile-settings-card" onSubmit={submit}><div className="profile-card-intro"><span><UserRound size={22} /></span><div><h2>Personal information</h2><p>Keep these details accurate so your account stays recognisable and secure.</p></div></div><div className="form-grid"><label>First name<input value={profile?.firstName || ''} onChange={(event) => setProfile({ ...profile, firstName: event.target.value })} required /></label><label>Last name<input value={profile?.lastName || ''} onChange={(event) => setProfile({ ...profile, lastName: event.target.value })} required /></label><label>Email address<input value={profile?.email || ''} disabled /></label><label>Phone number<input value={profile?.phoneNumber || ''} onChange={(event) => setProfile({ ...profile, phoneNumber: event.target.value })} placeholder="+234 801 234 5678" /></label></div>{error && <p className="profile-form-message error" role="alert">{error}</p>}{notice && <p className="profile-form-message" role="status">{notice}</p>}<div className="profile-save-row"><div><ShieldCheck size={16} /><span>Your email is verified and cannot be changed here.</span></div><button className="button primary" disabled={saving}>{saving ? <><LoaderCircle className="spin" size={15} /> Saving…</> : 'Save changes'}</button></div></form></div></>
 }
 
 export default function CustomerPages({ page }) {
